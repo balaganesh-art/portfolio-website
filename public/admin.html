@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Admin dashboard for Ganesh portfolio management.">
+    <title>Admin Dashboard | Ganesh Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+    <a href="#adminMain" class="skip-link">Skip to main content</a>
+
+    <header class="header admin-header">
+        <nav class="navbar container admin-navbar" aria-label="Admin navigation">
+            <div class="admin-brand">
+                <a href="/" class="logo">G<span>.</span></a>
+                <span class="admin-badge">ADMIN</span>
+            </div>
+
+            <div class="admin-header-actions">
+                <span class="admin-user-email" id="adminUserEmail" hidden></span>
+                <a href="/" class="btn btn-secondary btn-sm">Public Portfolio ↗</a>
+                <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn" hidden>
+                    Log Out
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main id="adminMain" class="container admin-main" tabindex="-1">
+        <!-- Session verification screen -->
+        <section id="checkingView" class="admin-state-card" aria-live="polite">
+            <span class="eyebrow">AUTHENTICATION</span>
+            <h1>Checking session...</h1>
+            <p class="admin-muted">Verifying your admin session safely.</p>
+        </section>
+
+        <!-- Admin login screen -->
+        <section id="loginView" class="admin-login-section" hidden>
+            <div class="admin-login-card">
+                <span class="eyebrow">RESTRICTED ACCESS</span>
+                <h1>Admin Sign In</h1>
+                <p class="admin-muted">
+                    Sign in with your administrator credentials to manage contact messages and projects.
+                </p>
+
+                <form id="loginForm" class="admin-form" novalidate>
+                    <div class="form-group">
+                        <label for="loginEmail">Email <span aria-hidden="true">*</span></label>
+                        <input
+                            type="email"
+                            id="loginEmail"
+                            name="email"
+                            placeholder="admin@example.com"
+                            autocomplete="email"
+                            required
+                            maxlength="254"
+                            aria-describedby="loginEmailError"
+                        >
+                        <span class="field-error" id="loginEmailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">Password <span aria-hidden="true">*</span></label>
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                            aria-describedby="loginPasswordError"
+                        >
+                        <span class="field-error" id="loginPasswordError"></span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary admin-btn-full" id="loginSubmitBtn">
+                            Sign In ↗
+                        </button>
+                    </div>
+
+                    <div id="loginStatus" class="form-status" role="status" aria-live="polite" hidden></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Authenticated dashboard -->
+        <section id="dashboardView" class="admin-dashboard" hidden>
+            <div class="admin-topbar">
+                <div>
+                    <span class="eyebrow">PORTFOLIO CONTROL CENTER</span>
+                    <h1>Admin Dashboard</h1>
+                </div>
+
+                <div class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tabOverview"
+                        class="admin-tab is-active"
+                        aria-selected="true"
+                        aria-controls="panelOverview"
+                    >
+                        Overview
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tabInbox"
+                        class="admin-tab"
+                        aria-selected="false"
+                        aria-controls="panelInbox"
+                    >
+                        Contact Inbox
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tabProjects"
+                        class="admin-tab"
+                        aria-selected="false"
+                        aria-controls="panelProjects"
+                    >
+                        Projects
+                    </button>
+                </div>
+            </div>
+
+            <div id="dashboardAlert" class="form-status admin-global-alert" role="status" aria-live="polite" hidden></div>
+
+            <!-- Overview panel -->
+            <section id="panelOverview" class="admin-tabpanel" role="tabpanel" aria-labelledby="tabOverview">
+                <div class="admin-stats-grid">
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-label">TOTAL MESSAGES</span>
+                        <strong class="admin-stat-value" id="statTotalMessages">—</strong>
+                        <p class="admin-muted">Submissions stored in MongoDB</p>
+                    </article>
+
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-label">NEW / UNREAD</span>
+                        <strong class="admin-stat-value admin-accent-text" id="statNewMessages">—</strong>
+                        <p class="admin-muted">Awaiting your review</p>
+                    </article>
+
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-label">PUBLISHED PROJECTS</span>
+                        <strong class="admin-stat-value" id="statTotalProjects">—</strong>
+                        <p class="admin-muted">Rendered on your live site</p>
+                    </article>
+
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-label">FEATURED PROJECTS</span>
+                        <strong class="admin-stat-value admin-accent-text" id="statFeaturedProjects">—</strong>
+                        <p class="admin-muted">Marked as featured</p>
+                    </article>
+                </div>
+
+                <div class="admin-overview-grid">
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <span class="eyebrow">RECENT INQUIRIES</span>
+                                <h2>Latest Contact Messages</h2>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="overviewGoInboxBtn">
+                                Open Inbox ↗
+                            </button>
+                        </div>
+                        <div id="overviewMessagesList" class="admin-stack" aria-live="polite"></div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <span class="eyebrow">QUICK ACTIONS</span>
+                                <h2>Manage Portfolio</h2>
+                            </div>
+                        </div>
+                        <div class="admin-stack">
+                            <p class="admin-muted">
+                                Authenticated via HttpOnly session cookie with CSRF protection active.
+                            </p>
+                            <div class="admin-quick-actions">
+                                <button type="button" class="btn btn-primary btn-sm" id="overviewGoProjectsBtn">
+                                    Manage Projects ↗
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="overviewRefreshBtn">
+                                    Refresh Data
+                                </button>
+                                <a href="/" class="btn btn-secondary btn-sm">View Live Portfolio ↗</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Inbox panel -->
+            <section id="panelInbox" class="admin-tabpanel" role="tabpanel" aria-labelledby="tabInbox" hidden>
+                <div class="admin-card">
+                    <div class="admin-panel-toolbar">
+                        <div>
+                            <span class="eyebrow">INBOX</span>
+                            <h2>Contact Submissions</h2>
+                        </div>
+
+                        <div class="admin-toolbar-controls">
+                            <div class="admin-filter-group" role="group" aria-label="Filter messages by status">
+                                <button type="button" class="admin-filter-btn is-active" data-status="" aria-pressed="true">All</button>
+                                <button type="button" class="admin-filter-btn" data-status="new" aria-pressed="false">New</button>
+                                <button type="button" class="admin-filter-btn" data-status="read" aria-pressed="false">Read</button>
+                                <button type="button" class="admin-filter-btn" data-status="replied" aria-pressed="false">Replied</button>
+                            </div>
+
+                            <button type="button" class="btn btn-secondary btn-sm" id="refreshMessagesBtn">
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="inboxFeedback" class="form-status" role="status" aria-live="polite" hidden></div>
+
+                    <div class="admin-inbox-layout">
+                        <div id="messagesList" class="admin-stack" aria-live="polite"></div>
+
+                        <aside id="messageDetailPanel" class="admin-detail-card" aria-live="polite" hidden>
+                            <div class="admin-detail-header">
+                                <span class="eyebrow">MESSAGE DETAILS</span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="closeMessageDetailBtn">
+                                    Close
+                                </button>
+                            </div>
+                            <div id="messageDetailContent" class="admin-stack"></div>
+                        </aside>
+                    </div>
+
+                    <div id="messagesPagination" class="admin-pagination" hidden>
+                        <button type="button" class="btn btn-secondary btn-sm" id="prevPageBtn">
+                            ← Previous
+                        </button>
+                        <span id="paginationInfo" class="admin-muted"></span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="nextPageBtn">
+                            Next →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Projects Management panel -->
+            <section id="panelProjects" class="admin-tabpanel" role="tabpanel" aria-labelledby="tabProjects" hidden>
+                <div class="admin-projects-layout">
+                    <!-- Create / Edit Project Form -->
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <span class="eyebrow" id="projectFormEyebrow">CREATE PROJECT</span>
+                                <h2 id="projectFormHeading">Add New Project</h2>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="cancelProjectEditBtn" hidden>
+                                Cancel Edit
+                            </button>
+                        </div>
+
+                        <form id="projectForm" class="admin-form" novalidate>
+                            <div class="form-group">
+                                <label for="projectTitle">Title <span aria-hidden="true">*</span></label>
+                                <input
+                                    type="text"
+                                    id="projectTitle"
+                                    name="title"
+                                    placeholder="Finio Finance"
+                                    required
+                                    maxlength="100"
+                                    aria-describedby="projectTitleError"
+                                >
+                                <span class="field-error" id="projectTitleError"></span>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="projectShortLabel">Card Label <span aria-hidden="true">*</span></label>
+                                    <input
+                                        type="text"
+                                        id="projectShortLabel"
+                                        name="shortLabel"
+                                        placeholder="FINIO."
+                                        required
+                                        maxlength="20"
+                                        aria-describedby="projectShortLabelError"
+                                    >
+                                    <span class="field-error" id="projectShortLabelError"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="projectOrder">Display Order</label>
+                                    <input
+                                        type="number"
+                                        id="projectOrder"
+                                        name="displayOrder"
+                                        value="0"
+                                        min="0"
+                                        max="10000"
+                                        step="1"
+                                        aria-describedby="projectOrderError"
+                                    >
+                                    <span class="field-error" id="projectOrderError"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectDescription">Description <span aria-hidden="true">*</span></label>
+                                <textarea
+                                    id="projectDescription"
+                                    name="description"
+                                    rows="3"
+                                    placeholder="Short summary of the project"
+                                    required
+                                    maxlength="300"
+                                    aria-describedby="projectDescriptionError"
+                                ></textarea>
+                                <span class="field-error" id="projectDescriptionError"></span>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="projectArtTheme">Card Gradient Theme</label>
+                                    <select id="projectArtTheme" name="artTheme" aria-describedby="projectArtThemeError">
+                                        <option value="art-one">Teal &amp; Mint (art-one)</option>
+                                        <option value="art-two">Amber &amp; Warm (art-two)</option>
+                                        <option value="art-three">Violet &amp; Slate (art-three)</option>
+                                    </select>
+                                    <span class="field-error" id="projectArtThemeError"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="projectTags">Tags (comma-separated)</label>
+                                    <input
+                                        type="text"
+                                        id="projectTags"
+                                        name="tags"
+                                        placeholder="HTML, CSS, JavaScript"
+                                        aria-describedby="projectTagsError"
+                                    >
+                                    <span class="field-error" id="projectTagsError"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="projectLiveUrl">Live URL</label>
+                                    <input
+                                        type="url"
+                                        id="projectLiveUrl"
+                                        name="liveUrl"
+                                        placeholder="https://example.com"
+                                        maxlength="500"
+                                        aria-describedby="projectLiveUrlError"
+                                    >
+                                    <span class="field-error" id="projectLiveUrlError"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="projectRepoUrl">Repository URL</label>
+                                    <input
+                                        type="url"
+                                        id="projectRepoUrl"
+                                        name="repoUrl"
+                                        placeholder="https://github.com/user/repo"
+                                        maxlength="500"
+                                        aria-describedby="projectRepoUrlError"
+                                    >
+                                    <span class="field-error" id="projectRepoUrlError"></span>
+                                </div>
+                            </div>
+
+                            <label class="admin-checkbox-label" for="projectFeatured">
+                                <input type="checkbox" id="projectFeatured" name="featured">
+                                <span>Mark as featured project</span>
+                            </label>
+
+                            <div class="form-actions admin-form-actions">
+                                <button type="submit" class="btn btn-primary" id="projectSubmitBtn">
+                                    Save Project ↗
+                                </button>
+                            </div>
+
+                            <div id="projectFormStatus" class="form-status" role="status" aria-live="polite" hidden></div>
+                        </form>
+                    </div>
+
+                    <!-- Existing Projects List -->
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <span class="eyebrow">PORTFOLIO ITEMS</span>
+                                <h2>Existing Projects</h2>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="refreshProjectsBtn">
+                                Refresh
+                            </button>
+                        </div>
+
+                        <div id="projectsAdminFeedback" class="form-status" role="status" aria-live="polite" hidden></div>
+                        <div id="adminProjectsList" class="admin-stack" aria-live="polite"></div>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script src="admin.js"></script>
+</body>
+</html>

@@ -5,18 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Freelance web developer creating modern, responsive websites and digital experiences.">
     <title>Ganesh | Freelance Web Developer</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a href="#main" class="skip-link">Skip to main content</a>
 
     <header class="header">
         <nav class="navbar container">
             <a href="#home" class="logo">G<span>.</span></a>
 
-            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-controls="navLinks" aria-expanded="false">
                 ☰
             </button>
 
@@ -30,7 +32,7 @@
         </nav>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
         <section class="hero container" id="home">
             <div class="hero-content">
                 <span class="eyebrow">AVAILABLE FOR FREELANCE WORK</span>
@@ -107,35 +109,11 @@
             <div class="section-content">
                 <h2>Projects that bring<br><span>ideas to life.</span></h2>
 
-                <div class="projects-grid">
-                    <article class="project-card">
-                        <div class="project-art art-one"><span>01</span><strong>FINIO.</strong></div>
-                        <div class="project-info">
-                            <div><h3>Finio Finance</h3><p>Personal finance dashboard concept</p></div>
-                            <span>↗</span>
-                        </div>
-                        <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-art art-two"><span>02</span><strong>ORDERLY.</strong></div>
-                        <div class="project-info">
-                            <div><h3>Restaurant Platform</h3><p>Online ordering experience concept</p></div>
-                            <span>↗</span>
-                        </div>
-                        <div class="project-tags"><span>React</span><span>Node.js</span><span>MongoDB</span></div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-art art-three"><span>03</span><strong>STUDIO.</strong></div>
-                        <div class="project-info">
-                            <div><h3>Creative Studio</h3><p>Modern agency website concept</p></div>
-                            <span>↗</span>
-                        </div>
-                        <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                    </article>
+                <div class="projects-grid" id="projectsGrid" aria-live="polite">
+                    <div class="projects-status" role="status">
+                        <p>Loading projects...</p>
+                    </div>
                 </div>
-                <p class="project-note">These are portfolio concepts. Replace them with completed projects and working links as you build your portfolio.</p>
             </div>
         </section>
 
@@ -145,8 +123,77 @@
                 <span class="eyebrow">HAVE A PROJECT IN MIND?</span>
                 <h2>Let's create something<br><span>meaningful together.</span></h2>
                 <p>Have an idea, a project or an opportunity? I'd love to hear from you.</p>
-                <a href="mailto:your-email@example.com" class="btn btn-primary">Send Me an Email ↗</a>
-                <p class="contact-note">Replace your-email@example.com with your actual email address.</p>
+
+                <form class="contact-form" id="contactForm" novalidate>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contactName">Name <span aria-hidden="true">*</span></label>
+                            <input
+                                type="text"
+                                id="contactName"
+                                name="name"
+                                placeholder="Your name"
+                                autocomplete="name"
+                                required
+                                minlength="2"
+                                maxlength="80"
+                                aria-describedby="nameError"
+                            >
+                            <span class="field-error" id="nameError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactEmail">Email <span aria-hidden="true">*</span></label>
+                            <input
+                                type="email"
+                                id="contactEmail"
+                                name="email"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required
+                                maxlength="254"
+                                aria-describedby="emailError"
+                            >
+                            <span class="field-error" id="emailError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactSubject">Subject</label>
+                        <input
+                            type="text"
+                            id="contactSubject"
+                            name="subject"
+                            placeholder="Project inquiry, collaboration, etc."
+                            maxlength="120"
+                            aria-describedby="subjectError"
+                        >
+                        <span class="field-error" id="subjectError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactMessage">Message <span aria-hidden="true">*</span></label>
+                        <textarea
+                            id="contactMessage"
+                            name="message"
+                            rows="5"
+                            placeholder="Tell me a little about your project..."
+                            required
+                            minlength="10"
+                            maxlength="2000"
+                            aria-describedby="messageError"
+                        ></textarea>
+                        <span class="field-error" id="messageError"></span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="contactSubmitBtn">
+                            Send Message ↗
+                        </button>
+                    </div>
+
+                    <div class="form-status" id="formStatus" role="status" aria-live="polite" hidden></div>
+                </form>
             </div>
         </section>
     </main>

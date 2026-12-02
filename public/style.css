@@ -37,10 +37,35 @@ button {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 4px;
+}
+
+main:focus {
+    outline: none;
+}
+
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 200;
+    padding: 10px 16px;
+    background: var(--accent);
+    color: #10150c;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 5px;
+    transition: top .15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+    top: 16px;
 }
 
 .container {
@@ -108,6 +133,11 @@ button:focus-visible {
     cursor: pointer;
 }
 
+.hero,
+.section {
+    scroll-margin-top: 90px;
+}
+
 .hero {
     min-height: 680px;
     display: grid;
@@ -150,14 +180,22 @@ button:focus-visible {
     align-items: center;
     justify-content: center;
     padding: 14px 23px;
+    border: 0;
     border-radius: 5px;
+    background: transparent;
     font-size: 13px;
     font-weight: 700;
-    transition: transform .3s, background .3s;
+    cursor: pointer;
+    transition: transform .3s, background .3s, opacity .3s;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
     transform: translateY(-3px);
+}
+
+.btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
 }
 
 .btn-primary {
@@ -189,7 +227,7 @@ button:focus-visible {
 
 .hero-visual {
     position: relative;
-    padding: 20px;
+    padding: 20px 20px 38px;
 }
 
 .visual-card {
@@ -226,7 +264,7 @@ button:focus-visible {
 
 .floating-tag {
     position: absolute;
-    bottom: 5px;
+    bottom: 4px;
     right: -5px;
     padding: 12px 18px;
     background: var(--accent);
@@ -376,9 +414,16 @@ button:focus-visible {
     font-size: 12px;
 }
 
-.project-info > span {
+.project-info > span,
+.project-info > a {
     color: var(--accent);
     font-size: 23px;
+    line-height: 1;
+    transition: transform .25s;
+}
+
+.project-info > a:hover {
+    transform: translate(2px, -2px);
 }
 
 .project-tags {
@@ -396,10 +441,27 @@ button:focus-visible {
     font-size: 12px;
 }
 
-.project-note {
-    margin-top: 18px;
+.projects-status {
+    grid-column: 1 / -1;
+    padding: 36px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    text-align: center;
     color: var(--muted);
-    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.projects-status.is-error {
+    border-color: rgba(255, 122, 122, .35);
+    color: #ff9c9c;
+}
+
+.projects-status p {
+    font-size: 14px;
 }
 
 .contact {
@@ -410,9 +472,99 @@ button:focus-visible {
     margin-bottom: 25px;
 }
 
-.section-content > .contact-note {
-    margin-top: 12px;
+.contact-form {
+    max-width: 640px;
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.form-group label span {
+    color: var(--accent);
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 13px 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    transition: border-color .25s;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--muted);
+}
+
+.form-group input:hover,
+.form-group textarea:hover {
+    border-color: rgba(255,255,255,.2);
+}
+
+.form-group input[aria-invalid="true"],
+.form-group textarea[aria-invalid="true"] {
+    border-color: #ff7a7a;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 130px;
+}
+
+.field-error {
+    color: #ff8f8f;
     font-size: 12px;
+}
+
+.field-error:empty {
+    display: none;
+}
+
+.form-actions {
+    margin-top: 4px;
+}
+
+.form-status {
+    padding: 13px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    border: 1px solid transparent;
+}
+
+.form-status.is-success {
+    background: rgba(163, 245, 107, .1);
+    border-color: rgba(163, 245, 107, .4);
+    color: var(--accent);
+}
+
+.form-status.is-error {
+    background: rgba(255, 122, 122, .1);
+    border-color: rgba(255, 122, 122, .4);
+    color: #ff9c9c;
 }
 
 .footer {
@@ -533,11 +685,12 @@ button:focus-visible {
 
     .floating-tag {
         right: 8px;
-        bottom: 8px;
+        bottom: 4px;
     }
 
     .skills-grid,
-    .projects-grid {
+    .projects-grid,
+    .form-row {
         grid-template-columns: 1fr;
     }
 
