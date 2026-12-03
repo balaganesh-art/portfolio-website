@@ -1,130 +1,258 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const prefersReducedMotion =
+        typeof window.matchMedia === "function"
+            ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            : false;
 
-    // Mobile navigation
+    // ----------------------------------------------------------------------
+    // Navigation, Mobile Drawer, Sticky Header & ScrollSpy
+    // ----------------------------------------------------------------------
+    const siteHeader = document.getElementById("siteHeader");
+    const scrollProgressBar = document.getElementById("scrollProgressBar");
     const menuToggle = document.getElementById("menuToggle");
     const navLinks = document.getElementById("navLinks");
+    const navAnchors = navLinks ? Array.from(navLinks.querySelectorAll('a[href^="#"]')) : [];
+    const spySections = navAnchors
+        .filter((link) => !link.classList.contains("nav-contact"))
+        .map((link) => {
+            const targetId = link.getAttribute("href").slice(1);
+            const section = targetId ? document.getElementById(targetId) : null;
+            return section ? { link, section } : null;
+        })
+        .filter(Boolean);
+
+    function closeMobileMenu({ restoreFocus = false } = {}) {
+        if (!navLinks || !menuToggle) {
+            return;
+        }
+        const wasOpen = navLinks.classList.contains("active");
+        navLinks.classList.remove("active");
+        menuToggle.classList.remove("is-open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("studio-menu-open");
+        if (restoreFocus && wasOpen) {
+            menuToggle.focus();
+        }
+    }
 
     if (menuToggle && navLinks) {
-        const closeMenu = () => {
-            navLinks.classList.remove("active");
-            menuToggle.setAttribute("aria-expanded", "false");
-            menuToggle.textContent = "☰";
-        };
-
         menuToggle.addEventListener("click", () => {
             const isOpen = navLinks.classList.toggle("active");
-
+            menuToggle.classList.toggle("is-open", isOpen);
             menuToggle.setAttribute("aria-expanded", String(isOpen));
-            menuToggle.textContent = isOpen ? "✕" : "☰";
+            document.body.classList.toggle("studio-menu-open", isOpen);
         });
 
-        // Close mobile menu after clicking a navigation link
-        navLinks.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", closeMenu);
+        navAnchors.forEach((link) => {
+            link.addEventListener("click", () => closeMobileMenu());
         });
 
-        // Close mobile menu on Escape key
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && navLinks.classList.contains("active")) {
-                closeMenu();
-                menuToggle.focus();
-            }
-        });
-
-        // Close mobile menu when clicking outside
         document.addEventListener("click", (event) => {
             if (
                 navLinks.classList.contains("active") &&
                 !navLinks.contains(event.target) &&
                 !menuToggle.contains(event.target)
             ) {
-                closeMenu();
+                closeMobileMenu();
             }
         });
 
-        // Reset menu state when resizing to desktop width (with legacy Safari fallback)
-        const desktopQuery = window.matchMedia("(min-width: 601px)");
-        const handleDesktopChange = (event) => {
-            if (event.matches) {
-                closeMenu();
+        if (typeof window.matchMedia === "function") {
+            const desktopQuery = window.matchMedia("(min-width: 641px)");
+            const handleDesktopChange = (event) => {
+                if (event.matches) {
+                    closeMobileMenu();
+                }
+            };
+            if (typeof desktopQuery.addEventListener === "function") {
+                desktopQuery.addEventListener("change", handleDesktopChange);
+            } else if (typeof desktopQuery.addListener === "function") {
+                desktopQuery.addListener(handleDesktopChange);
             }
-        };
-        if (typeof desktopQuery.addEventListener === "function") {
-            desktopQuery.addEventListener("change", handleDesktopChange);
-        } else if (typeof desktopQuery.addListener === "function") {
-            desktopQuery.addListener(handleDesktopChange);
         }
     }
 
-    // Automatic copyright year
-    const yearElement = document.getElementById("year");
-    if (yearElement) {
-        yearElement.textContent = new Date().getFullYear();
-    }
+    function updateScrollUI() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
 
-    // Scroll reveal animations (avoid nesting on sections that contain reveal cards)
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let revealObserver = null;
-
-    function revealElement(element) {
-        element.classList.add("visible");
-        if (revealObserver) {
-            revealObserver.unobserve(element);
+        if (siteHeader) {
+            siteHeader.classList.toggle("is-scrolled", scrollTop > 16);
         }
-    }
 
-    function revealPassedElements() {
-        document.querySelectorAll(".reveal:not(.visible)").forEach(element => {
-            const rect = element.getBoundingClientRect();
-            if (rect.top < window.innerHeight * 0.98) {
-                revealElement(element);
+        if (scrollProgressBar) {
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = scrollable > 0 ? Math.min(1, Math.max(0, scrollTop / scrollable)) : 0;
+            scrollProgressBar.style.transform = `scaleX(${ratio})`;
+        }
+
+        if (spySections.length > 0) {
+            const threshold = window.innerHeight * 0.35;
+            const atBottom =
+                scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 4;
+            let activeEntry = null;
+
+            if (atBottom) {
+                activeEntry = spySections[spySections.length - 1];
+            } else {
+                for (const entry of spySections) {
+                    const rect = entry.section.getBoundingClientRect();
+                    if (rect.top <= threshold && rect.bottom > 100) {
+                        activeEntry = entry;
+                    }
+                }
             }
-        });
-    }
 
-    if ("IntersectionObserver" in window && !prefersReducedMotion) {
-        revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
-                    revealElement(entry.target);
+            spySections.forEach(({ link }) => {
+                const isActive = activeEntry && activeEntry.link === link;
+                link.classList.toggle("is-active", Boolean(isActive));
+                if (isActive) {
+                    link.setAttribute("aria-current", "location");
+                } else {
+                    link.removeAttribute("aria-current");
                 }
             });
-        }, {
-            threshold: 0.01
-        });
+        }
+    }
 
+    if (siteHeader || scrollProgressBar || spySections.length > 0) {
         let scrollTicking = false;
-        window.addEventListener("scroll", () => {
-            if (!scrollTicking) {
-                scrollTicking = true;
-                window.requestAnimationFrame(() => {
-                    revealPassedElements();
-                    scrollTicking = false;
-                });
-            }
-        }, { passive: true });
-        window.addEventListener("hashchange", () => {
-            window.requestAnimationFrame(revealPassedElements);
+        window.addEventListener(
+            "scroll",
+            () => {
+                if (!scrollTicking) {
+                    scrollTicking = true;
+                    window.requestAnimationFrame(() => {
+                        updateScrollUI();
+                        scrollTicking = false;
+                    });
+                }
+            },
+            { passive: true }
+        );
+        updateScrollUI();
+    }
+
+    // Footer copyright year
+    const yearElement = document.getElementById("year");
+    if (yearElement) {
+        yearElement.textContent = String(new Date().getFullYear());
+    }
+
+    // ----------------------------------------------------------------------
+    // Process Tabs (WAI-ARIA Tablist) & Interactive Architecture Preview
+    // ----------------------------------------------------------------------
+    const processTablist = document.querySelector(".studio-process-tabs");
+    const processTabs = processTablist ? Array.from(processTablist.querySelectorAll('[role="tab"]')) : [];
+    const processArchPreview = document.getElementById("processArchPreview");
+    const archStageBadge = document.getElementById("archStageBadge");
+    const archStageTitle = document.getElementById("archStageTitle");
+    const archStageDetail = document.getElementById("archStageDetail");
+    const archApiStatus = document.getElementById("archApiStatus");
+    const archStepChips = processArchPreview
+        ? Array.from(processArchPreview.querySelectorAll("[data-arch-step]"))
+        : [];
+
+    const PROCESS_ARCH_STAGES = [
+        {
+            stageKey: "discover",
+            badge: "STAGE 01 · DISCOVER",
+            title: "Requirements & User Flow Mapping",
+            detail: "Auditing buyer goals, conversion entry points, and data requirements before interface design starts."
+        },
+        {
+            stageKey: "architect",
+            badge: "STAGE 02 · ARCHITECT",
+            title: "Design Tokens & Schema Planning",
+            detail: "Structuring Midnight Navy UI tokens, accessible layouts, and MongoDB/REST contracts together."
+        },
+        {
+            stageKey: "engineer",
+            badge: "STAGE 03 · ENGINEER",
+            title: "Frontend Polish & API Validation",
+            detail: "Connecting responsive interfaces with allowlisted inputs, CSRF protection, and predictable state updates."
+        },
+        {
+            stageKey: "launch",
+            badge: "STAGE 04 · LAUNCH",
+            title: "Responsive, Security & Accessibility QA",
+            detail: "Verifying mobile breakpoints, keyboard navigation, Helmet CSP headers, and graceful fallback states."
+        }
+    ];
+
+    function updateArchPreview(tabIndex) {
+        const stageInfo = PROCESS_ARCH_STAGES[tabIndex] || PROCESS_ARCH_STAGES[0];
+        if (!stageInfo) {
+            return;
+        }
+        if (processArchPreview) {
+            processArchPreview.setAttribute("data-stage", stageInfo.stageKey);
+        }
+        if (archStageBadge) {
+            archStageBadge.textContent = stageInfo.badge;
+        }
+        if (archStageTitle) {
+            archStageTitle.textContent = stageInfo.title;
+        }
+        if (archStageDetail) {
+            archStageDetail.textContent = stageInfo.detail;
+        }
+        archStepChips.forEach((chip, chipIndex) => {
+            chip.classList.toggle("is-active", chipIndex === tabIndex);
         });
     }
 
-    function observeReveal(element) {
-        if (!element || !revealObserver) {
+    function activateProcessTab(selectedTab, { focusTab = false } = {}) {
+        if (!selectedTab) {
             return;
         }
-        element.classList.add("reveal");
-        const rect = element.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.98) {
-            element.classList.add("visible");
-            return;
+        const selectedIndex = processTabs.indexOf(selectedTab);
+        processTabs.forEach((tab) => {
+            const isSelected = tab === selectedTab;
+            tab.classList.toggle("is-active", isSelected);
+            tab.setAttribute("aria-selected", String(isSelected));
+            tab.tabIndex = isSelected ? 0 : -1;
+
+            const panelId = tab.getAttribute("aria-controls");
+            const panel = panelId ? document.getElementById(panelId) : null;
+            if (panel) {
+                panel.hidden = !isSelected;
+            }
+        });
+
+        updateArchPreview(selectedIndex >= 0 ? selectedIndex : 0);
+
+        if (focusTab) {
+            selectedTab.focus();
         }
-        revealObserver.observe(element);
     }
 
-    document.querySelectorAll(
-        ".hero-content, .hero-visual, .about .section-content, .skills .section-content > h2, .skill-card, .projects .section-content > h2, .contact .section-content"
-    ).forEach(observeReveal);
+    updateArchPreview(0);
 
+    processTabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => activateProcessTab(tab));
+
+        tab.addEventListener("keydown", (event) => {
+            let nextIndex = null;
+            if (event.key === "ArrowRight") {
+                nextIndex = (index + 1) % processTabs.length;
+            } else if (event.key === "ArrowLeft") {
+                nextIndex = (index - 1 + processTabs.length) % processTabs.length;
+            } else if (event.key === "Home") {
+                nextIndex = 0;
+            } else if (event.key === "End") {
+                nextIndex = processTabs.length - 1;
+            }
+
+            if (nextIndex !== null) {
+                event.preventDefault();
+                activateProcessTab(processTabs[nextIndex], { focusTab: true });
+            }
+        });
+    });
+
+    // ----------------------------------------------------------------------
+    // Shared Helpers
+    // ----------------------------------------------------------------------
     async function parseJsonSafely(response) {
         const contentType = response.headers.get("content-type") || "";
         if (!contentType.includes("application/json")) {
@@ -137,10 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Dynamic projects loading (GET /api/projects)
-    const projectsGrid = document.getElementById("projectsGrid");
-    const ALLOWED_ART_THEMES = new Set(["art-one", "art-two", "art-three"]);
-    let latestProjectsRequestId = 0;
+    const SAFE_IMAGE_ASSET_REGEX = /^\/images\/(?!.*\.\.)[a-zA-Z0-9][a-zA-Z0-9._/-]*\.(?:png|jpe?g|webp)$/i;
 
     function getSafeHttpUrl(rawUrl) {
         if (typeof rawUrl !== "string" || !rawUrl.trim()) {
@@ -157,6 +282,326 @@ document.addEventListener("DOMContentLoaded", () => {
         return "";
     }
 
+    function getSafeImageSrc(rawUrl) {
+        if (typeof rawUrl !== "string" || !rawUrl.trim()) {
+            return "";
+        }
+        const trimmed = rawUrl.trim();
+        if (SAFE_IMAGE_ASSET_REGEX.test(trimmed)) {
+            return trimmed;
+        }
+        return getSafeHttpUrl(trimmed);
+    }
+
+    // ----------------------------------------------------------------------
+    // Selected Work Showcase (GET /api/projects) & Quick View Modal
+    // ----------------------------------------------------------------------
+    const projectsGrid = document.getElementById("projectsGrid");
+    const projectModalBackdrop = document.getElementById("projectModalBackdrop");
+    const projectModal = document.getElementById("projectModal");
+    const projectModalEyebrow = document.getElementById("projectModalEyebrow");
+    const projectModalBody = document.getElementById("projectModalBody");
+    const projectModalCloseBtn = document.getElementById("projectModalCloseBtn");
+
+    const ALLOWED_ART_THEMES = new Set(["art-one", "art-two", "art-three"]);
+    let latestProjectsRequestId = 0;
+    let lastModalTrigger = null;
+
+    function isModalOpen() {
+        return Boolean(projectModalBackdrop && !projectModalBackdrop.hidden);
+    }
+
+    function getModalFocusableElements() {
+        if (!projectModal) {
+            return [];
+        }
+        return Array.from(
+            projectModal.querySelectorAll(
+                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+        ).filter((el) => !el.hidden);
+    }
+
+    function createTypographicArtwork(project, index, { showFeaturedBadge = true } = {}) {
+        const artTheme = ALLOWED_ART_THEMES.has(project.artTheme) ? project.artTheme : "art-one";
+        const artBox = document.createElement("div");
+        artBox.className = `project-art ${artTheme}`;
+
+        const artTop = document.createElement("div");
+        artTop.className = "studio-art-top";
+
+        const numberSpan = document.createElement("span");
+        numberSpan.textContent = String(index + 1).padStart(2, "0");
+        artTop.appendChild(numberSpan);
+
+        if (showFeaturedBadge && project.featured === true) {
+            const featuredTag = document.createElement("span");
+            featuredTag.className = "studio-featured-tag";
+            featuredTag.textContent = "FEATURED WORK";
+            artTop.appendChild(featuredTag);
+        }
+
+        const shortLabel = document.createElement("strong");
+        shortLabel.textContent = project.shortLabel || "PROJECT.";
+
+        artBox.append(artTop, shortLabel);
+        return artBox;
+    }
+
+    function createArtworkBlock(project, index, { showFeaturedBadge = true } = {}) {
+        const safeImageUrl = getSafeImageSrc(project.imageUrl);
+        if (!safeImageUrl) {
+            return createTypographicArtwork(project, index, { showFeaturedBadge });
+        }
+
+        const safeTitle = project.title || "Project";
+        const artBox = document.createElement("div");
+        artBox.className = "project-art project-art--preview";
+
+        const browserBar = document.createElement("div");
+        browserBar.className = "studio-browser-bar";
+
+        const dots = document.createElement("span");
+        dots.className = "studio-browser-dots";
+        dots.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < 3; i += 1) {
+            dots.appendChild(document.createElement("span"));
+        }
+
+        const barMeta = document.createElement("div");
+        barMeta.className = "studio-browser-meta";
+
+        const barLabel = document.createElement("span");
+        barLabel.className = "studio-browser-label";
+        barLabel.textContent = `${String(index + 1).padStart(2, "0")} · ${project.shortLabel || "PROJECT."}`;
+        barMeta.appendChild(barLabel);
+
+        if (showFeaturedBadge && project.featured === true) {
+            const featuredTag = document.createElement("span");
+            featuredTag.className = "studio-featured-tag";
+            featuredTag.textContent = "FEATURED WORK";
+            barMeta.appendChild(featuredTag);
+        }
+
+        browserBar.append(dots, barMeta);
+
+        const frame = document.createElement("div");
+        frame.className = "studio-browser-frame";
+
+        const img = document.createElement("img");
+        img.className = "studio-project-screenshot";
+        img.src = safeImageUrl;
+        img.alt = `${safeTitle} project preview`;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.width = 1600;
+        img.height = 1000;
+
+        img.addEventListener("error", () => {
+            if (!artBox.parentNode) {
+                return;
+            }
+            const fallback = createTypographicArtwork(project, index, { showFeaturedBadge });
+            artBox.replaceWith(fallback);
+        });
+
+        frame.appendChild(img);
+        artBox.append(browserBar, frame);
+        return artBox;
+    }
+
+    function createTagsRow(rawTags) {
+        const tags = Array.isArray(rawTags) ? rawTags : [];
+        const cleanTags = tags.filter((tagText) => typeof tagText === "string" && tagText.trim());
+        if (cleanTags.length === 0) {
+            return null;
+        }
+        const tagsRow = document.createElement("div");
+        tagsRow.className = "project-tags";
+        cleanTags.forEach((tagText) => {
+            const tagEl = document.createElement("span");
+            tagEl.textContent = tagText.trim();
+            tagsRow.appendChild(tagEl);
+        });
+        return tagsRow;
+    }
+
+    function createExternalLink(href, label, ariaLabel, { primary = false } = {}) {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        anchor.className = primary ? "studio-project-link studio-project-link--primary" : "studio-project-link";
+        anchor.setAttribute("aria-label", ariaLabel);
+        anchor.textContent = label;
+        return anchor;
+    }
+
+    function closeProjectModal({ restoreFocus = true } = {}) {
+        if (!projectModalBackdrop || projectModalBackdrop.hidden) {
+            return;
+        }
+        projectModalBackdrop.hidden = true;
+        document.body.classList.remove("studio-modal-open");
+
+        if (restoreFocus && lastModalTrigger && lastModalTrigger.isConnected) {
+            lastModalTrigger.focus();
+        }
+        lastModalTrigger = null;
+    }
+
+    function openProjectModal(project, index, triggerEl = null) {
+        if (!projectModalBackdrop || !projectModal || !projectModalBody) {
+            return;
+        }
+
+        lastModalTrigger = triggerEl;
+
+        if (projectModalEyebrow) {
+            projectModalEyebrow.textContent =
+                project.featured === true ? "FEATURED PROJECT" : `PROJECT ${String(index + 1).padStart(2, "0")}`;
+        }
+
+        const safeTitle = project.title || "Untitled Project";
+        const safeCategory = typeof project.category === "string" ? project.category.trim() : "";
+        const artBox = createArtworkBlock(project, index, { showFeaturedBadge: true });
+
+        const headingGroup = document.createElement("div");
+        if (safeCategory) {
+            const categoryEl = document.createElement("span");
+            categoryEl.className = "studio-project-category";
+            categoryEl.textContent = safeCategory;
+            headingGroup.appendChild(categoryEl);
+        }
+
+        const heading = document.createElement("h2");
+        heading.className = "studio-modal-title";
+        heading.id = "projectModalTitle";
+        heading.textContent = safeTitle;
+        headingGroup.appendChild(heading);
+
+        const desc = document.createElement("p");
+        desc.className = "studio-modal-desc";
+        desc.id = "projectModalDesc";
+        desc.textContent = project.description || "";
+
+        const nodes = [artBox, headingGroup, desc];
+        const tagsRow = createTagsRow(project.tags);
+        if (tagsRow) {
+            nodes.push(tagsRow);
+        }
+
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "studio-project-actions studio-modal-actions";
+
+        const inquiryCtaBtn = document.createElement("button");
+        inquiryCtaBtn.type = "button";
+        inquiryCtaBtn.className = "btn btn-primary studio-modal-cta";
+        inquiryCtaBtn.textContent = "Start a Similar Project ↗";
+        inquiryCtaBtn.addEventListener("click", () => {
+            startSimilarProjectInquiry(safeTitle);
+        });
+        actionsRow.appendChild(inquiryCtaBtn);
+
+        const safeLiveUrl = getSafeHttpUrl(project.liveUrl);
+        const safeRepoUrl = getSafeHttpUrl(project.repoUrl);
+        if (safeLiveUrl) {
+            actionsRow.appendChild(
+                createExternalLink(safeLiveUrl, "Live Preview ↗", `Open live preview for ${safeTitle}`)
+            );
+        }
+        if (safeRepoUrl) {
+            actionsRow.appendChild(
+                createExternalLink(safeRepoUrl, "Source Code ↗", `Open source code for ${safeTitle}`)
+            );
+        }
+        nodes.push(actionsRow);
+
+        projectModalBody.replaceChildren(...nodes);
+        projectModalBackdrop.hidden = false;
+        document.body.classList.add("studio-modal-open");
+        projectModal.focus();
+    }
+
+    function formatProjectInquirySubject(rawTitle) {
+        const sanitizedTitle = String(rawTitle || "Project")
+            .replace(/[\r\n\t]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        const basePrefix = "Project Inquiry: ";
+        const maxTitleLen = 120 - basePrefix.length;
+        const clipped = sanitizedTitle.slice(0, maxTitleLen).trim() || "Similar Project";
+        return `${basePrefix}${clipped}`;
+    }
+
+    function startSimilarProjectInquiry(projectTitle) {
+        closeProjectModal({ restoreFocus: false });
+
+        if (subjectInput) {
+            subjectInput.value = formatProjectInquirySubject(projectTitle);
+            setFieldError("subject", "");
+        }
+
+        const contactSection = document.getElementById("contact");
+        if (contactSection && typeof contactSection.scrollIntoView === "function") {
+            contactSection.scrollIntoView({
+                behavior: prefersReducedMotion ? "auto" : "smooth",
+                block: "start"
+            });
+        }
+
+        const targetFocus = nameInput || subjectInput || contactSection;
+        if (targetFocus && typeof targetFocus.focus === "function") {
+            if (targetFocus === contactSection && !contactSection.hasAttribute("tabindex")) {
+                contactSection.tabIndex = -1;
+            }
+            targetFocus.focus({ preventScroll: true });
+        }
+    }
+
+    if (projectModalCloseBtn) {
+        projectModalCloseBtn.addEventListener("click", () => closeProjectModal({ restoreFocus: true }));
+    }
+
+    if (projectModalBackdrop) {
+        projectModalBackdrop.addEventListener("click", (event) => {
+            if (event.target === projectModalBackdrop) {
+                closeProjectModal({ restoreFocus: true });
+            }
+        });
+    }
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            if (isModalOpen()) {
+                closeProjectModal({ restoreFocus: true });
+                return;
+            }
+            if (navLinks && navLinks.classList.contains("active")) {
+                closeMobileMenu({ restoreFocus: true });
+            }
+            return;
+        }
+
+        if (event.key === "Tab" && isModalOpen()) {
+            const focusables = getModalFocusableElements();
+            if (focusables.length === 0) {
+                event.preventDefault();
+                projectModal.focus();
+                return;
+            }
+            const firstEl = focusables[0];
+            const lastEl = focusables[focusables.length - 1];
+            if (event.shiftKey && (document.activeElement === firstEl || document.activeElement === projectModal)) {
+                event.preventDefault();
+                lastEl.focus();
+            } else if (!event.shiftKey && document.activeElement === lastEl) {
+                event.preventDefault();
+                firstEl.focus();
+            }
+        }
+    });
+
     function showProjectsStatus(message, { isError = false } = {}) {
         if (!projectsGrid) {
             return;
@@ -165,6 +610,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const statusBox = document.createElement("div");
         statusBox.className = isError ? "projects-status is-error" : "projects-status";
         statusBox.setAttribute("role", isError ? "alert" : "status");
+        statusBox.setAttribute("aria-live", "polite");
 
         const text = document.createElement("p");
         text.textContent = message;
@@ -183,66 +629,72 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function createProjectCard(project, index) {
+        const isFeatured = project.featured === true;
         const card = document.createElement("article");
-        card.className = "project-card";
+        card.className = isFeatured ? "project-card is-featured studio-reveal" : "project-card studio-reveal";
 
-        const artTheme = ALLOWED_ART_THEMES.has(project.artTheme)
-            ? project.artTheme
-            : "art-one";
+        const artBox = createArtworkBlock(project, index, { showFeaturedBadge: true });
 
-        const artBox = document.createElement("div");
-        artBox.className = `project-art ${artTheme}`;
+        const bodyWrap = document.createElement("div");
+        bodyWrap.className = "studio-project-body";
 
-        const numberSpan = document.createElement("span");
-        numberSpan.textContent = String(index + 1).padStart(2, "0");
-
-        const shortLabel = document.createElement("strong");
-        shortLabel.textContent = project.shortLabel || "PROJECT.";
-
-        artBox.append(numberSpan, shortLabel);
-
+        const metaStack = document.createElement("div");
         const infoRow = document.createElement("div");
         infoRow.className = "project-info";
 
+        const safeTitle = project.title || "Untitled Project";
+        const safeCategory = typeof project.category === "string" ? project.category.trim() : "";
         const textGroup = document.createElement("div");
+
+        if (safeCategory) {
+            const categoryEl = document.createElement("span");
+            categoryEl.className = "studio-project-category";
+            categoryEl.textContent = safeCategory;
+            textGroup.appendChild(categoryEl);
+        }
+
         const title = document.createElement("h3");
-        title.textContent = project.title || "Untitled Project";
+        title.textContent = safeTitle;
 
         const description = document.createElement("p");
         description.textContent = project.description || "";
 
         textGroup.append(title, description);
+        infoRow.appendChild(textGroup);
+        metaStack.appendChild(infoRow);
 
-        const targetUrl = getSafeHttpUrl(project.liveUrl) || getSafeHttpUrl(project.repoUrl);
-        let actionEl;
-        if (targetUrl) {
-            actionEl = document.createElement("a");
-            actionEl.href = targetUrl;
-            actionEl.target = "_blank";
-            actionEl.rel = "noopener noreferrer";
-            actionEl.setAttribute("aria-label", `Open ${title.textContent}`);
-            actionEl.textContent = "↗";
-        } else {
-            actionEl = document.createElement("span");
-            actionEl.setAttribute("aria-hidden", "true");
-            actionEl.textContent = "↗";
+        const tagsRow = createTagsRow(project.tags);
+        if (tagsRow) {
+            metaStack.appendChild(tagsRow);
         }
 
-        infoRow.append(textGroup, actionEl);
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "studio-project-actions";
 
-        const tagsRow = document.createElement("div");
-        tagsRow.className = "project-tags";
+        const viewDetailsBtn = document.createElement("button");
+        viewDetailsBtn.type = "button";
+        viewDetailsBtn.className = "studio-project-link studio-project-link--primary";
+        viewDetailsBtn.setAttribute("aria-label", `View details for ${safeTitle}`);
+        viewDetailsBtn.textContent = "View Details ↗";
+        viewDetailsBtn.addEventListener("click", () => openProjectModal(project, index, viewDetailsBtn));
+        actionsRow.appendChild(viewDetailsBtn);
 
-        const tags = Array.isArray(project.tags) ? project.tags : [];
-        tags.forEach(tagText => {
-            if (typeof tagText === "string" && tagText.trim()) {
-                const tagEl = document.createElement("span");
-                tagEl.textContent = tagText.trim();
-                tagsRow.appendChild(tagEl);
-            }
-        });
+        const safeLiveUrl = getSafeHttpUrl(project.liveUrl);
+        const safeRepoUrl = getSafeHttpUrl(project.repoUrl);
 
-        card.append(artBox, infoRow, tagsRow);
+        if (safeLiveUrl) {
+            actionsRow.appendChild(
+                createExternalLink(safeLiveUrl, "Live Preview ↗", `Open live preview for ${safeTitle}`)
+            );
+        }
+        if (safeRepoUrl) {
+            actionsRow.appendChild(
+                createExternalLink(safeRepoUrl, "Source Code ↗", `Open source code for ${safeTitle}`)
+            );
+        }
+
+        bodyWrap.append(metaStack, actionsRow);
+        card.append(artBox, bodyWrap);
         return card;
     }
 
@@ -253,6 +705,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const requestId = ++latestProjectsRequestId;
         showProjectsStatus("Loading projects...");
+        if (archApiStatus) {
+            archApiStatus.textContent = "API · Fetching /api/projects";
+        }
 
         try {
             const response = await fetch("/api/projects");
@@ -263,6 +718,9 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (!response.ok) {
+                if (archApiStatus) {
+                    archApiStatus.textContent = `API · /api/projects (HTTP ${response.status})`;
+                }
                 const serverMessage = payload && payload.message
                     ? payload.message
                     : `Server returned HTTP ${response.status}.`;
@@ -274,11 +732,18 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (!payload || !payload.success || !Array.isArray(payload.data)) {
+                if (archApiStatus) {
+                    archApiStatus.textContent = "API · /api/projects (Unexpected response)";
+                }
                 showProjectsStatus(
                     "Unable to load projects right now (unexpected server response). Please try again.",
                     { isError: true }
                 );
                 return;
+            }
+
+            if (archApiStatus) {
+                archApiStatus.textContent = `API · GET /api/projects (${payload.data.length} loaded)`;
             }
 
             if (payload.data.length === 0) {
@@ -287,17 +752,25 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const fragment = document.createDocumentFragment();
-            const cards = payload.data.map((project, index) => {
-                const card = createProjectCard(project, index);
-                fragment.appendChild(card);
-                return card;
+            payload.data.forEach((project, index) => {
+                fragment.appendChild(createProjectCard(project, index));
             });
 
             projectsGrid.replaceChildren(fragment);
-            cards.forEach(observeReveal);
+
+            if (!prefersReducedMotion) {
+                document.dispatchEvent(
+                    new CustomEvent("studio:projects-rendered", {
+                        detail: { container: projectsGrid }
+                    })
+                );
+            }
         } catch {
             if (requestId !== latestProjectsRequestId) {
                 return;
+            }
+            if (archApiStatus) {
+                archApiStatus.textContent = "API · /api/projects (Network retry)";
             }
             showProjectsStatus(
                 "Network error while loading projects. Please check your connection and try again.",
@@ -308,12 +781,106 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadProjects();
 
-    // Contact form submission (POST /api/contact)
+    // ----------------------------------------------------------------------
+    // Direct Contact Channel & One-Click Copy-to-Clipboard
+    // ----------------------------------------------------------------------
+    const directEmailCard = document.getElementById("directEmailCard");
+    const directEmailValue = document.getElementById("directEmailValue");
+    const copyEmailBtn = document.getElementById("copyEmailBtn");
+    const copyEmailFeedback = document.getElementById("copyEmailFeedback");
+    let copyFeedbackTimer = null;
+
+    function getConfiguredContactEmail() {
+        if (!directEmailCard) {
+            return "";
+        }
+        const raw = (directEmailCard.dataset.contactEmail || "").trim();
+        return raw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) ? raw : "";
+    }
+
+    function syncDirectEmailCard() {
+        const email = getConfiguredContactEmail();
+        if (directEmailValue) {
+            directEmailValue.textContent =
+                email || "Configure verified business email · Use inquiry form meanwhile";
+        }
+        if (copyEmailBtn) {
+            copyEmailBtn.disabled = !email;
+        }
+    }
+
+    async function copyTextWithFallback(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch {
+                // Fall back to execCommand when clipboard permissions deny writeText
+            }
+        }
+
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.className = "studio-sr-only-copy";
+        document.body.appendChild(helper);
+        helper.select();
+        let copied = false;
+        try {
+            copied = document.execCommand("copy");
+        } catch {
+            copied = false;
+        }
+        helper.remove();
+        return copied;
+    }
+
+    if (directEmailCard && copyEmailBtn) {
+        syncDirectEmailCard();
+
+        copyEmailBtn.addEventListener("click", async () => {
+            const email = getConfiguredContactEmail();
+            if (!email) {
+                syncDirectEmailCard();
+                return;
+            }
+
+            const copied = await copyTextWithFallback(email);
+            if (copyFeedbackTimer) {
+                window.clearTimeout(copyFeedbackTimer);
+            }
+
+            if (copyEmailFeedback) {
+                copyEmailFeedback.textContent = copied
+                    ? `Copied ${email} to clipboard.`
+                    : "Unable to copy automatically. Please copy manually.";
+                copyEmailFeedback.className = copied
+                    ? "studio-copy-feedback is-success"
+                    : "studio-copy-feedback is-error";
+            }
+
+            copyEmailBtn.textContent = copied ? "Copied ✓" : "Copy Email";
+            copyFeedbackTimer = window.setTimeout(() => {
+                copyEmailBtn.textContent = "Copy Email";
+                if (copyEmailFeedback) {
+                    copyEmailFeedback.textContent = "";
+                    copyEmailFeedback.className = "studio-copy-feedback";
+                }
+            }, 3000);
+        });
+    }
+
+    // ----------------------------------------------------------------------
+    // Contact Form Submission (POST /api/contact) & Character Counter
+    // ----------------------------------------------------------------------
     const contactForm = document.getElementById("contactForm");
     const nameInput = document.getElementById("contactName");
     const emailInput = document.getElementById("contactEmail");
     const subjectInput = document.getElementById("contactSubject");
+    const scopeInput = document.getElementById("contactScope");
+    const budgetInput = document.getElementById("contactBudget");
     const messageInput = document.getElementById("contactMessage");
+    const messageCharCount = document.getElementById("messageCharCount");
     const submitBtn = document.getElementById("contactSubmitBtn");
     const formStatus = document.getElementById("formStatus");
 
@@ -321,11 +888,36 @@ document.addEventListener("DOMContentLoaded", () => {
         name: { input: nameInput, error: document.getElementById("nameError") },
         email: { input: emailInput, error: document.getElementById("emailError") },
         subject: { input: subjectInput, error: document.getElementById("subjectError") },
+        scope: { input: scopeInput, error: document.getElementById("scopeError") },
+        budget: { input: budgetInput, error: document.getElementById("budgetError") },
         message: { input: messageInput, error: document.getElementById("messageError") }
     };
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const HAS_NEWLINE = /[\r\n]/;
+    const ALLOWED_CONTACT_SCOPES = new Set([
+        "Custom Website",
+        "Full-Stack Web App",
+        "Website Redesign / UI Upgrade",
+        "Other"
+    ]);
+    const ALLOWED_CONTACT_BUDGETS = new Set([
+        "< $500 / ₹25k",
+        "$500 – $1,500 / ₹25k – ₹75k",
+        "$1,500 – $3,000 / ₹75k – ₹1.5L",
+        "$3,000+ / ₹1.5L+"
+    ]);
+
+    function updateMessageCharCount() {
+        if (messageInput && messageCharCount) {
+            messageCharCount.textContent = `${messageInput.value.length} / 2000`;
+        }
+    }
+
+    if (messageInput) {
+        updateMessageCharCount();
+        messageInput.addEventListener("input", updateMessageCharCount);
+    }
 
     function setFieldError(fieldName, errorMessage) {
         const entry = fieldMap[fieldName];
@@ -341,14 +933,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function focusFirstInvalidField(errors) {
-        const firstField = Object.keys(errors).find(field => fieldMap[field] && fieldMap[field].input);
+        const firstField = Object.keys(errors).find((field) => fieldMap[field] && fieldMap[field].input);
         if (firstField) {
             fieldMap[firstField].input.focus();
         }
     }
 
     function clearFormFeedback() {
-        Object.keys(fieldMap).forEach(field => setFieldError(field, ""));
+        Object.keys(fieldMap).forEach((field) => setFieldError(field, ""));
         if (formStatus) {
             formStatus.hidden = true;
             formStatus.className = "form-status";
@@ -392,6 +984,14 @@ document.addEventListener("DOMContentLoaded", () => {
             errors.subject = "Subject cannot exceed 120 characters.";
         }
 
+        if (values.scope && !ALLOWED_CONTACT_SCOPES.has(values.scope)) {
+            errors.scope = "Please choose a valid project scope option.";
+        }
+
+        if (values.budget && !ALLOWED_CONTACT_BUDGETS.has(values.budget)) {
+            errors.budget = "Please choose a valid estimated budget option.";
+        }
+
         if (!values.message) {
             errors.message = "Message is required.";
         } else if (values.message.length < 10 || values.message.length > 2000) {
@@ -407,7 +1007,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         Object.entries(fieldMap).forEach(([fieldName, entry]) => {
             if (entry.input) {
-                entry.input.addEventListener("input", () => setFieldError(fieldName, ""));
+                const evtName = entry.input.tagName === "SELECT" ? "change" : "input";
+                entry.input.addEventListener(evtName, () => setFieldError(fieldName, ""));
             }
         });
 
@@ -424,6 +1025,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 name: nameInput.value.trim(),
                 email: emailInput.value.trim(),
                 subject: subjectInput.value.trim(),
+                scope: scopeInput ? scopeInput.value.trim() : "",
+                budget: budgetInput ? budgetInput.value.trim() : "",
                 message: messageInput.value.trim()
             };
 
@@ -472,6 +1075,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     "success"
                 );
                 contactForm.reset();
+                updateMessageCharCount();
             } catch {
                 showFormStatus(
                     "Network error while sending your message. Please try again.",
@@ -486,4 +1090,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ----------------------------------------------------------------------
+    // Phase 4 Motion & Canvas Hook
+    // ----------------------------------------------------------------------
+    const heroCanvas = document.getElementById("heroCanvas");
+    if (heroCanvas) {
+        document.dispatchEvent(
+            new CustomEvent("studio:motion-ready", {
+                detail: {
+                    heroCanvas,
+                    prefersReducedMotion
+                }
+            })
+        );
+    }
 });

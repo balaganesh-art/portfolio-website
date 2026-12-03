@@ -1,16 +1,24 @@
+const Message = require("../models/Message");
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HAS_NEWLINE = /[\r\n]/;
+const ALLOWED_SCOPES = new Set(Message.ALLOWED_CONTACT_SCOPES);
+const ALLOWED_BUDGETS = new Set(Message.ALLOWED_CONTACT_BUDGETS);
 
 /**
  * Validates and trims incoming contact form fields before hitting the database.
  */
 function validateContact(req, res, next) {
-    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
     const errors = {};
 
     const rawName = typeof body.name === "string" ? body.name.trim() : "";
     const rawEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const rawSubject = typeof body.subject === "string" ? body.subject.trim() : "";
+    const hasScope = Object.prototype.hasOwnProperty.call(body, "scope") && body.scope !== undefined && body.scope !== "";
+    const hasBudget = Object.prototype.hasOwnProperty.call(body, "budget") && body.budget !== undefined && body.budget !== "";
+    const rawScope = typeof body.scope === "string" ? body.scope.trim() : "";
+    const rawBudget = typeof body.budget === "string" ? body.budget.trim() : "";
     const message = typeof body.message === "string" ? body.message.trim() : "";
 
     if (!rawName) {
@@ -37,6 +45,14 @@ function validateContact(req, res, next) {
         errors.subject = "Subject cannot exceed 120 characters.";
     }
 
+    if (hasScope && (typeof body.scope !== "string" || !ALLOWED_SCOPES.has(rawScope))) {
+        errors.scope = "Please choose a valid project scope option.";
+    }
+
+    if (hasBudget && (typeof body.budget !== "string" || !ALLOWED_BUDGETS.has(rawBudget))) {
+        errors.budget = "Please choose a valid estimated budget option.";
+    }
+
     if (!message) {
         errors.message = "Message is required.";
     } else if (message.length < 10 || message.length > 2000) {
@@ -55,6 +71,8 @@ function validateContact(req, res, next) {
         name: rawName,
         email: rawEmail,
         subject: rawSubject,
+        scope: hasScope ? rawScope : "",
+        budget: hasBudget ? rawBudget : "",
         message
     };
     next();

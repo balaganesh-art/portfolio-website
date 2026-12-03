@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 
+const SAFE_IMAGE_ASSET_REGEX = /^\/images\/(?!.*\.\.)[a-zA-Z0-9][a-zA-Z0-9._/-]*\.(?:png|jpe?g|webp)$/i;
+
 function isOptionalHttpUrl(value) {
     if (!value) {
         return true;
@@ -10,6 +12,16 @@ function isOptionalHttpUrl(value) {
     } catch {
         return false;
     }
+}
+
+function isSafeImagePathOrHttpUrl(value) {
+    if (!value) {
+        return true;
+    }
+    if (SAFE_IMAGE_ASSET_REGEX.test(value)) {
+        return true;
+    }
+    return isOptionalHttpUrl(value);
 }
 
 const projectSchema = new mongoose.Schema(
@@ -25,6 +37,16 @@ const projectSchema = new mongoose.Schema(
             required: [true, "Short label is required"],
             trim: true,
             maxlength: [20, "Short label cannot exceed 20 characters"]
+        },
+        category: {
+            type: String,
+            trim: true,
+            maxlength: [80, "Category cannot exceed 80 characters"],
+            validate: {
+                validator: value => typeof value !== "string" || !/[\r\n]/.test(value),
+                message: "Category cannot contain line breaks"
+            },
+            default: ""
         },
         description: {
             type: String,
@@ -81,6 +103,16 @@ const projectSchema = new mongoose.Schema(
             },
             default: ""
         },
+        imageUrl: {
+            type: String,
+            trim: true,
+            maxlength: [500, "Image URL cannot exceed 500 characters"],
+            validate: {
+                validator: isSafeImagePathOrHttpUrl,
+                message: "Image URL must start with http://, https://, or /images/"
+            },
+            default: ""
+        },
         featured: {
             type: Boolean,
             default: false
@@ -93,4 +125,8 @@ const projectSchema = new mongoose.Schema(
 
 projectSchema.index({ displayOrder: 1, createdAt: 1, _id: 1 });
 
-module.exports = mongoose.model("Project", projectSchema);
+const Project = mongoose.model("Project", projectSchema);
+Project.isOptionalHttpUrl = isOptionalHttpUrl;
+Project.isSafeImagePathOrHttpUrl = isSafeImagePathOrHttpUrl;
+
+module.exports = Project;

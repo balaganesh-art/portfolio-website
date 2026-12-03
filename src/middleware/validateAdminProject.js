@@ -1,26 +1,26 @@
+const Project = require("../models/Project");
+
 const ALLOWED_ART_THEMES = new Set(["art-one", "art-two", "art-three"]);
 const ALLOWED_PROJECT_FIELDS = new Set([
     "title",
     "shortLabel",
+    "category",
     "description",
     "tags",
     "artTheme",
     "displayOrder",
     "liveUrl",
     "repoUrl",
+    "imageUrl",
     "featured"
 ]);
 
 function isOptionalHttpUrl(value) {
-    if (!value) {
-        return true;
-    }
-    try {
-        const parsed = new URL(value);
-        return parsed.protocol === "http:" || parsed.protocol === "https:";
-    } catch {
-        return false;
-    }
+    return Project.isOptionalHttpUrl(value);
+}
+
+function isSafeImagePathOrHttpUrl(value) {
+    return Project.isSafeImagePathOrHttpUrl(value);
 }
 
 /**
@@ -64,6 +64,34 @@ function validateUrlField(value, fieldLabel) {
     }
     if (!isOptionalHttpUrl(trimmed)) {
         return { error: `${fieldLabel} must start with http:// or https://` };
+    }
+    return { value: trimmed };
+}
+
+function validateImageUrlField(value, fieldLabel) {
+    if (typeof value !== "string") {
+        return { error: `${fieldLabel} must be a string.` };
+    }
+    const trimmed = value.trim();
+    if (trimmed.length > 500) {
+        return { error: `${fieldLabel} cannot exceed 500 characters.` };
+    }
+    if (!isSafeImagePathOrHttpUrl(trimmed)) {
+        return { error: `${fieldLabel} must start with http://, https://, or /images/` };
+    }
+    return { value: trimmed };
+}
+
+function validateOptionalCategoryField(value) {
+    if (typeof value !== "string") {
+        return { error: "Category must be a string." };
+    }
+    const trimmed = value.trim();
+    if (/[\r\n]/.test(trimmed)) {
+        return { error: "Category cannot contain line breaks." };
+    }
+    if (trimmed.length > 80) {
+        return { error: "Category cannot exceed 80 characters." };
     }
     return { value: trimmed };
 }
@@ -134,6 +162,12 @@ function validateProjectBody(req, res, next, { isPartial }) {
         else validated.shortLabel = result.value;
     }
 
+    if (Object.prototype.hasOwnProperty.call(req.body, "category")) {
+        const result = validateOptionalCategoryField(req.body.category);
+        if (result.error) errors.category = result.error;
+        else validated.category = result.value;
+    }
+
     if (!isPartial || Object.prototype.hasOwnProperty.call(req.body, "description")) {
         const result = validateStringField(req.body.description, "Description", 1, 300);
         if (result.error) errors.description = result.error;
@@ -174,6 +208,12 @@ function validateProjectBody(req, res, next, { isPartial }) {
         const result = validateUrlField(req.body.repoUrl, "Repository URL");
         if (result.error) errors.repoUrl = result.error;
         else validated.repoUrl = result.value;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(req.body, "imageUrl")) {
+        const result = validateImageUrlField(req.body.imageUrl, "Image URL");
+        if (result.error) errors.imageUrl = result.error;
+        else validated.imageUrl = result.value;
     }
 
     if (Object.prototype.hasOwnProperty.call(req.body, "featured")) {

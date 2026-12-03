@@ -61,6 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const projectFields = {
         title: { input: document.getElementById("projectTitle"), error: document.getElementById("projectTitleError") },
+        category: { input: document.getElementById("projectCategory"), error: document.getElementById("projectCategoryError") },
         shortLabel: { input: document.getElementById("projectShortLabel"), error: document.getElementById("projectShortLabelError") },
         displayOrder: { input: document.getElementById("projectOrder"), error: document.getElementById("projectOrderError") },
         description: { input: document.getElementById("projectDescription"), error: document.getElementById("projectDescriptionError") },
@@ -68,8 +69,13 @@ document.addEventListener("DOMContentLoaded", () => {
         tags: { input: document.getElementById("projectTags"), error: document.getElementById("projectTagsError") },
         liveUrl: { input: document.getElementById("projectLiveUrl"), error: document.getElementById("projectLiveUrlError") },
         repoUrl: { input: document.getElementById("projectRepoUrl"), error: document.getElementById("projectRepoUrlError") },
+        imageUrl: { input: document.getElementById("projectImageUrl"), error: document.getElementById("projectImageUrlError") },
         featured: { input: document.getElementById("projectFeatured"), error: null }
     };
+    const clearProjectImageBtn = document.getElementById("clearProjectImageBtn");
+    const projectImagePreviewWrap = document.getElementById("projectImagePreviewWrap");
+    const projectImagePreview = document.getElementById("projectImagePreview");
+    const projectImagePreviewStatus = document.getElementById("projectImagePreviewStatus");
 
     // Constants & in-memory state (no localStorage or sessionStorage)
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -111,6 +117,8 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     // Helpers
+    const SAFE_IMAGE_ASSET_REGEX = /^\/images\/(?!.*\.\.)[a-zA-Z0-9][a-zA-Z0-9._/-]*\.(?:png|jpe?g|webp)$/i;
+
     function getSafeHttpUrl(rawUrl) {
         if (typeof rawUrl !== "string" || !rawUrl.trim()) {
             return "";
@@ -124,6 +132,17 @@ document.addEventListener("DOMContentLoaded", () => {
             return "";
         }
         return "";
+    }
+
+    function getSafeImageSrc(rawUrl) {
+        if (typeof rawUrl !== "string" || !rawUrl.trim()) {
+            return "";
+        }
+        const trimmed = rawUrl.trim();
+        if (SAFE_IMAGE_ASSET_REGEX.test(trimmed)) {
+            return trimmed;
+        }
+        return getSafeHttpUrl(trimmed);
     }
 
     function formatDate(isoString) {
@@ -550,6 +569,25 @@ document.addEventListener("DOMContentLoaded", () => {
         lastMessageDetailTrigger = null;
     }
 
+    function createQualifierPillsRow(msg) {
+        const scopeValue = typeof msg.scope === "string" && msg.scope.trim() ? msg.scope.trim() : "";
+        const budgetValue = typeof msg.budget === "string" && msg.budget.trim() ? msg.budget.trim() : "";
+
+        const pillsWrap = document.createElement("div");
+        pillsWrap.className = "admin-qualifier-pills";
+
+        const scopePill = document.createElement("span");
+        scopePill.className = scopeValue ? "admin-qualifier-pill" : "admin-qualifier-pill is-empty";
+        scopePill.textContent = scopeValue ? `Scope: ${scopeValue}` : "Scope: Not specified";
+
+        const budgetPill = document.createElement("span");
+        budgetPill.className = budgetValue ? "admin-qualifier-pill" : "admin-qualifier-pill is-empty";
+        budgetPill.textContent = budgetValue ? `Budget: ${budgetValue}` : "Budget: Not specified";
+
+        pillsWrap.append(scopePill, budgetPill);
+        return pillsWrap;
+    }
+
     function renderMessageDetail(msg) {
         if (!messageDetailPanel || !messageDetailContent || !inboxLayout) {
             return;
@@ -559,12 +597,17 @@ document.addEventListener("DOMContentLoaded", () => {
             ["Name", msg.name || ""],
             ["Email", msg.email || ""],
             ["Subject", msg.subject || "(No subject)"],
+            ["Project Scope", typeof msg.scope === "string" && msg.scope.trim() ? msg.scope.trim() : "Not specified"],
+            ["Estimated Budget", typeof msg.budget === "string" && msg.budget.trim() ? msg.budget.trim() : "Not specified"],
             ["Status", msg.status || "new"],
             ["Received", formatDate(msg.createdAt)],
             ["Message", msg.message || ""]
         ];
 
         const fragment = document.createDocumentFragment();
+        const detailPills = createQualifierPillsRow(msg);
+        fragment.appendChild(detailPills);
+
         fields.forEach(([labelText, valueText]) => {
             const row = document.createElement("div");
             row.className = "admin-detail-row";
@@ -768,6 +811,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 card.appendChild(subject);
             }
 
+            card.appendChild(createQualifierPillsRow(msg));
+
             const body = document.createElement("p");
             body.className = "admin-message-body";
             body.textContent = msg.message || "";
@@ -961,6 +1006,74 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Project management
+    function updateProjectImagePreview(rawUrl = "") {
+        const trimmed = typeof rawUrl === "string" ? rawUrl.trim() : "";
+
+        if (clearProjectImageBtn) {
+            clearProjectImageBtn.disabled = trimmed.length === 0;
+        }
+
+        if (!projectImagePreviewWrap || !projectImagePreview) {
+            return;
+        }
+
+        if (!trimmed) {
+            projectImagePreviewWrap.hidden = true;
+            projectImagePreview.removeAttribute("src");
+            if (projectImagePreviewStatus) {
+                projectImagePreviewStatus.textContent = "";
+                projectImagePreviewStatus.className = "admin-muted";
+            }
+            return;
+        }
+
+        const safeUrl = trimmed.length <= 500 ? getSafeImageSrc(trimmed) : "";
+        if (!safeUrl) {
+            projectImagePreviewWrap.hidden = true;
+            projectImagePreview.removeAttribute("src");
+            setFieldState(
+                projectFields.imageUrl.input,
+                projectFields.imageUrl.error,
+                trimmed.length > 500
+                    ? "Image URL cannot exceed 500 characters."
+                    : "Image URL must start with http://, https://, or /images/"
+            );
+            return;
+        }
+
+        projectImagePreviewWrap.hidden = false;
+        projectImagePreview.hidden = false;
+        if (projectImagePreviewStatus) {
+            projectImagePreviewStatus.textContent = "Loading preview...";
+            projectImagePreviewStatus.className = "admin-muted";
+        }
+        projectImagePreview.src = safeUrl;
+    }
+
+    if (projectImagePreview) {
+        projectImagePreview.addEventListener("load", () => {
+            if (!projectImagePreview.getAttribute("src")) {
+                return;
+            }
+            projectImagePreview.hidden = false;
+            if (projectImagePreviewStatus) {
+                projectImagePreviewStatus.textContent = "Preview loaded";
+                projectImagePreviewStatus.className = "admin-muted admin-preview-ok";
+            }
+        });
+
+        projectImagePreview.addEventListener("error", () => {
+            if (!projectImagePreview.getAttribute("src")) {
+                return;
+            }
+            projectImagePreview.hidden = true;
+            if (projectImagePreviewStatus) {
+                projectImagePreviewStatus.textContent = "Could not load image from this URL";
+                projectImagePreviewStatus.className = "admin-muted admin-preview-error";
+            }
+        });
+    }
+
     function clearProjectFormErrors() {
         Object.keys(projectFields).forEach((key) => {
             const entry = projectFields[key];
@@ -978,12 +1091,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (projectFormHeading) projectFormHeading.textContent = "Add New Project";
         if (cancelProjectEditBtn) cancelProjectEditBtn.hidden = true;
         if (projectSubmitBtn) projectSubmitBtn.textContent = DEFAULT_PROJECT_BTN_TEXT;
+        updateProjectImagePreview("");
         clearProjectFormErrors();
     }
 
     function populateProjectForm(project) {
         projectsState.editingId = project._id;
         if (projectFields.title.input) projectFields.title.input.value = project.title || "";
+        if (projectFields.category.input) projectFields.category.input.value = project.category || "";
         if (projectFields.shortLabel.input) projectFields.shortLabel.input.value = project.shortLabel || "";
         if (projectFields.displayOrder.input) projectFields.displayOrder.input.value = String(project.displayOrder ?? 0);
         if (projectFields.description.input) projectFields.description.input.value = project.description || "";
@@ -995,6 +1110,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (projectFields.liveUrl.input) projectFields.liveUrl.input.value = project.liveUrl || "";
         if (projectFields.repoUrl.input) projectFields.repoUrl.input.value = project.repoUrl || "";
+        if (projectFields.imageUrl.input) projectFields.imageUrl.input.value = project.imageUrl || "";
         if (projectFields.featured.input) projectFields.featured.input.checked = Boolean(project.featured);
 
         if (projectFormEyebrow) projectFormEyebrow.textContent = "EDIT PROJECT";
@@ -1003,6 +1119,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (projectSubmitBtn) projectSubmitBtn.textContent = "Update Project ↗";
 
         clearProjectFormErrors();
+        updateProjectImagePreview(project.imageUrl || "");
         if (projectFields.title.input) projectFields.title.input.focus();
     }
 
@@ -1010,6 +1127,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const errors = {};
 
         const title = projectFields.title.input.value.trim();
+        const category = projectFields.category.input ? projectFields.category.input.value.trim() : "";
         const shortLabel = projectFields.shortLabel.input.value.trim();
         const description = projectFields.description.input.value.trim();
         const artTheme = projectFields.artTheme.input.value.trim();
@@ -1017,10 +1135,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const rawTags = projectFields.tags.input.value;
         const liveUrl = projectFields.liveUrl.input.value.trim();
         const repoUrl = projectFields.repoUrl.input.value.trim();
+        const imageUrl = projectFields.imageUrl.input ? projectFields.imageUrl.input.value.trim() : "";
         const featured = Boolean(projectFields.featured.input.checked);
 
         if (!title || title.length > 100) {
             errors.title = "Title must be between 1 and 100 characters.";
+        }
+        if (/[\r\n]/.test(category)) {
+            errors.category = "Category cannot contain line breaks.";
+        } else if (category.length > 80) {
+            errors.category = "Category cannot exceed 80 characters.";
         }
         if (!shortLabel || shortLabel.length > 20) {
             errors.shortLabel = "Card label must be between 1 and 20 characters.";
@@ -1059,11 +1183,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (repoUrl.length > 500 || (repoUrl && !getSafeHttpUrl(repoUrl))) {
             errors.repoUrl = "Repository URL must start with http:// or https://";
         }
+        if (imageUrl.length > 500 || (imageUrl && !getSafeImageSrc(imageUrl))) {
+            errors.imageUrl = "Image URL must start with http://, https://, or /images/";
+        }
 
         return {
             errors,
             payload: {
                 title,
+                category,
                 shortLabel,
                 description,
                 tags,
@@ -1071,6 +1199,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 displayOrder,
                 liveUrl,
                 repoUrl,
+                imageUrl,
                 featured
             }
         };
@@ -1181,7 +1310,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const meta = document.createElement("p");
             meta.className = "admin-message-meta";
-            meta.textContent = `Order: ${project.displayOrder ?? 0}`;
+            meta.textContent = project.category
+                ? `Order: ${project.displayOrder ?? 0} • ${project.category}`
+                : `Order: ${project.displayOrder ?? 0}`;
             titleGroup.append(title, meta);
 
             header.append(swatch, titleGroup);
@@ -1214,7 +1345,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const safeLive = getSafeHttpUrl(project.liveUrl);
             const safeRepo = getSafeHttpUrl(project.repoUrl);
-            if (safeLive || safeRepo) {
+            const safeImage = getSafeImageSrc(project.imageUrl);
+            if (safeLive || safeRepo || safeImage) {
                 const linksRow = document.createElement("div");
                 linksRow.className = "admin-project-links";
                 if (safeLive) {
@@ -1231,6 +1363,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     a.target = "_blank";
                     a.rel = "noopener noreferrer";
                     a.textContent = "Repository ↗";
+                    linksRow.appendChild(a);
+                }
+                if (safeImage) {
+                    const a = document.createElement("a");
+                    a.href = safeImage;
+                    a.target = "_blank";
+                    a.rel = "noopener noreferrer";
+                    a.textContent = "Screenshot URL ↗";
                     linksRow.appendChild(a);
                 }
                 item.appendChild(linksRow);
@@ -1343,9 +1483,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     Object.entries(projectFields).forEach(([fieldName, entry]) => {
         if (entry.input && entry.error) {
-            entry.input.addEventListener("input", () => setFieldState(entry.input, entry.error, ""));
+            entry.input.addEventListener("input", () => {
+                setFieldState(entry.input, entry.error, "");
+                if (fieldName === "imageUrl") {
+                    updateProjectImagePreview(entry.input.value);
+                }
+            });
         }
     });
+
+    if (clearProjectImageBtn && projectFields.imageUrl.input) {
+        clearProjectImageBtn.addEventListener("click", () => {
+            projectFields.imageUrl.input.value = "";
+            setFieldState(projectFields.imageUrl.input, projectFields.imageUrl.error, "");
+            updateProjectImagePreview("");
+            projectFields.imageUrl.input.focus();
+        });
+    }
 
     if (cancelProjectEditBtn) {
         cancelProjectEditBtn.addEventListener("click", resetProjectForm);

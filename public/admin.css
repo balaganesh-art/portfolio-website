@@ -1,15 +1,42 @@
+/* ==========================================================================
+   Admin Dashboard — Midnight Navy + Graphite + Electric Blue Theme
+   ========================================================================== */
+
+.admin-body {
+    --bg: #090D18;
+    --surface: #111827;
+    --surface-light: #1B263A;
+    --border: #29364A;
+    --border-strong: #374760;
+    --accent: #6D9EFF;
+    --accent-hover: #8AB0FF;
+    --accent-ink: #090D18;
+    --text: #F5F7FF;
+    --muted: #A0AABD;
+
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(ellipse 70% 38% at 50% -10%, rgba(109, 158, 255, 0.08), transparent 62%);
+    color: var(--text);
+}
+
 [hidden] {
     display: none !important;
 }
 
-select:focus-visible {
+.admin-body a:focus-visible,
+.admin-body button:focus-visible,
+.admin-body input:focus-visible,
+.admin-body select:focus-visible,
+.admin-body textarea:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 5px;
 }
 
-.admin-body {
-    min-height: 100vh;
+.admin-header {
+    background: rgba(9, 13, 24, 0.9);
+    border-bottom: 1px solid var(--border);
 }
 
 .admin-main {
@@ -26,9 +53,10 @@ select:focus-visible {
 .admin-badge {
     padding: 4px 10px;
     border-radius: 4px;
-    background: var(--surface-light);
-    border: 1px solid var(--border);
+    background: rgba(109, 158, 255, 0.12);
+    border: 1px solid rgba(109, 158, 255, 0.38);
     color: var(--accent);
+    font-family: 'Space Grotesk', sans-serif;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -143,6 +171,7 @@ select:focus-visible {
     border-radius: 6px;
     background: var(--surface);
     color: var(--muted);
+    font-family: 'Space Grotesk', sans-serif;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
@@ -151,13 +180,13 @@ select:focus-visible {
 
 .admin-tab:hover {
     color: var(--text);
-    border-color: rgba(255, 255, 255, .25);
+    border-color: var(--border-strong);
 }
 
 .admin-tab.is-active {
     background: var(--accent);
     border-color: var(--accent);
-    color: #10150c;
+    color: var(--accent-ink);
 }
 
 .admin-global-alert {
@@ -255,12 +284,13 @@ select:focus-visible {
 
 .admin-filter-btn:hover {
     color: var(--text);
+    border-color: var(--border-strong);
 }
 
 .admin-filter-btn.is-active {
-    background: rgba(163, 245, 107, .14);
+    background: rgba(109, 158, 255, 0.14);
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--accent-hover);
 }
 
 .admin-inbox-layout {
@@ -345,21 +375,46 @@ select:focus-visible {
 }
 
 .admin-status-pill.status-new {
-    background: rgba(163, 245, 107, .12);
-    border-color: rgba(163, 245, 107, .45);
-    color: var(--accent);
+    background: rgba(109, 158, 255, 0.14);
+    border-color: rgba(109, 158, 255, 0.45);
+    color: var(--accent-hover);
 }
 
 .admin-status-pill.status-read {
-    background: rgba(146, 153, 168, .12);
-    border-color: rgba(146, 153, 168, .35);
+    background: rgba(160, 170, 189, 0.12);
+    border-color: rgba(160, 170, 189, 0.35);
     color: var(--text);
 }
 
 .admin-status-pill.status-replied {
-    background: rgba(120, 190, 255, .12);
-    border-color: rgba(120, 190, 255, .4);
-    color: #9ed0ff;
+    background: rgba(138, 176, 255, 0.12);
+    border-color: rgba(138, 176, 255, 0.4);
+    color: #b7d0ff;
+}
+
+.admin-qualifier-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 12px;
+}
+
+.admin-qualifier-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(109, 158, 255, 0.12);
+    border: 1px solid rgba(109, 158, 255, 0.36);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.admin-qualifier-pill.is-empty {
+    background: var(--surface-light);
+    border-color: var(--border);
+    color: var(--muted);
 }
 
 .admin-card-actions {
@@ -478,7 +533,91 @@ select:focus-visible {
 }
 
 .admin-project-links a:hover {
+    color: var(--accent-hover);
     text-decoration: underline;
+}
+
+.admin-label-optional {
+    color: var(--muted) !important;
+    font-weight: 500;
+    font-size: 12px;
+}
+
+.admin-image-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.admin-image-input-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.admin-field-hint {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.admin-image-preview-wrap {
+    margin-top: 6px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-image-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-image-preview-frame {
+    aspect-ratio: 16 / 10;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.admin-image-preview-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.admin-preview-ok {
+    color: var(--accent-hover);
+}
+
+.admin-preview-error {
+    color: #ff9c9c;
+}
+
+.admin-body .form-group input,
+.admin-body .form-group select,
+.admin-body .form-group textarea {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.admin-body .form-group input:hover,
+.admin-body .form-group select:hover,
+.admin-body .form-group textarea:hover,
+.admin-body .form-group input:focus,
+.admin-body .form-group select:focus,
+.admin-body .form-group textarea:focus {
+    border-color: var(--accent);
 }
 
 @media (max-width: 960px) {
@@ -524,5 +663,10 @@ select:focus-visible {
     .admin-pagination {
         flex-wrap: wrap;
         justify-content: center;
+    }
+
+    .admin-image-input-row {
+        flex-direction: column;
+        align-items: stretch;
     }
 }

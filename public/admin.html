@@ -275,12 +275,25 @@
                                     type="text"
                                     id="projectTitle"
                                     name="title"
-                                    placeholder="Finio Finance"
+                                    placeholder="StreetMenu NYC"
                                     required
                                     maxlength="100"
                                     aria-describedby="projectTitleError"
                                 >
                                 <span class="field-error" id="projectTitleError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectCategory">Category <span class="admin-label-optional">(Optional)</span></label>
+                                <input
+                                    type="text"
+                                    id="projectCategory"
+                                    name="category"
+                                    placeholder="Productivity Web Application"
+                                    maxlength="80"
+                                    aria-describedby="projectCategoryError"
+                                >
+                                <span class="field-error" id="projectCategoryError"></span>
                             </div>
 
                             <div class="form-row">
@@ -332,9 +345,9 @@
                                 <div class="form-group">
                                     <label for="projectArtTheme">Card Gradient Theme</label>
                                     <select id="projectArtTheme" name="artTheme" aria-describedby="projectArtThemeError">
-                                        <option value="art-one">Teal &amp; Mint (art-one)</option>
-                                        <option value="art-two">Amber &amp; Warm (art-two)</option>
-                                        <option value="art-three">Violet &amp; Slate (art-three)</option>
+                                        <option value="art-one">Midnight Electric (art-one)</option>
+                                        <option value="art-two">Steel Graphite (art-two)</option>
+                                        <option value="art-three">Deep Indigo Blue (art-three)</option>
                                     </select>
                                     <span class="field-error" id="projectArtThemeError"></span>
                                 </div>
@@ -377,6 +390,43 @@
                                         aria-describedby="projectRepoUrlError"
                                     >
                                     <span class="field-error" id="projectRepoUrlError"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectImageUrl">Project Image URL <span class="admin-label-optional">(Optional)</span></label>
+                                <div class="admin-image-input-row">
+                                    <input
+                                        type="text"
+                                        inputmode="url"
+                                        id="projectImageUrl"
+                                        name="imageUrl"
+                                        placeholder="https://example.com/screenshot.png or /images/projects/name.png"
+                                        maxlength="500"
+                                        aria-describedby="projectImageUrlHint projectImageUrlError"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary btn-sm"
+                                        id="clearProjectImageBtn"
+                                        disabled
+                                    >
+                                        Clear Image
+                                    </button>
+                                </div>
+                                <span class="admin-field-hint" id="projectImageUrlHint">
+                                    Optional HTTP/HTTPS screenshot URL or local /images/... asset path (recommended 16:10 landscape). Leave blank to use the card gradient artwork.
+                                </span>
+                                <span class="field-error" id="projectImageUrlError"></span>
+
+                                <div class="admin-image-preview-wrap" id="projectImagePreviewWrap" hidden>
+                                    <div class="admin-image-preview-head">
+                                        <span class="admin-detail-label">IMAGE PREVIEW</span>
+                                        <span class="admin-muted" id="projectImagePreviewStatus" aria-live="polite"></span>
+                                    </div>
+                                    <div class="admin-image-preview-frame">
+                                        <img id="projectImagePreview" alt="Project screenshot preview" loading="lazy" decoding="async">
+                                    </div>
                                 </div>
                             </div>
 

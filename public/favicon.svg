@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#090b10"/>
-  <text x="15" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#f4f5f7">G</text>
-  <circle cx="47" cy="41" r="4.5" fill="#a3f56b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ganesh Creative Studio">
+  <rect width="64" height="64" rx="14" fill="#090D18"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#29364A" stroke-width="1.5"/>
+  <text x="14" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#F5F7FF">G</text>
+  <circle cx="48" cy="41" r="5" fill="#6D9EFF"/>
 </svg>

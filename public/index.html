@@ -3,209 +3,736 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Freelance web developer creating modern, responsive websites and digital experiences.">
-    <title>Ganesh | Freelance Web Developer</title>
+    <meta name="description" content="Ganesh Creative Studio is a creative technology studio specializing in high-contrast web design, interactive frontend engineering, and full-stack web applications.">
+    <meta name="theme-color" content="#090D18">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Ganesh Creative Studio | Web Design &amp; Engineering">
+    <meta property="og:description" content="Creative technology studio crafting bold digital products, interactive interfaces, and resilient full-stack web platforms.">
+    <title>Ganesh Creative Studio | Web Design &amp; Engineering</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="studio.css">
 </head>
-<body>
+<body class="studio-page">
     <a href="#main" class="skip-link">Skip to main content</a>
 
-    <header class="header">
-        <nav class="navbar container">
-            <a href="#home" class="logo">G<span>.</span></a>
+    <div class="studio-scroll-track" aria-hidden="true">
+        <div class="studio-scroll-bar" id="scrollProgressBar"></div>
+    </div>
 
-            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-controls="navLinks" aria-expanded="false">
-                ☰
+    <header class="header" id="siteHeader">
+        <nav class="navbar container" aria-label="Primary navigation">
+            <a href="#home" class="studio-brand" aria-label="Ganesh Creative Studio home">
+                <span class="logo">G<span>.</span></span>
+                <span class="studio-brand-meta">
+                    <span class="studio-brand-name">GANESH STUDIO</span>
+                    <span class="studio-brand-tag">Creative Technology</span>
+                </span>
+            </a>
+
+            <button
+                type="button"
+                class="menu-toggle studio-menu-btn"
+                id="menuToggle"
+                aria-label="Toggle navigation"
+                aria-controls="navLinks"
+                aria-expanded="false"
+            >
+                <span class="studio-menu-icon" aria-hidden="true">
+                    <span class="studio-menu-line studio-menu-line--top"></span>
+                    <span class="studio-menu-line studio-menu-line--bottom"></span>
+                </span>
             </button>
 
             <ul class="nav-links" id="navLinks">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#contact" class="nav-contact">Let's Talk ↗</a></li>
+                <li><a href="#projects">Work</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#process">Process</a></li>
+                <li><a href="#about">Studio</a></li>
+                <li><a href="#contact" class="nav-contact">Start a Project ↗</a></li>
             </ul>
         </nav>
     </header>
 
     <main id="main" tabindex="-1">
-        <section class="hero container" id="home">
-            <div class="hero-content">
-                <span class="eyebrow">AVAILABLE FOR FREELANCE WORK</span>
-                <h1>Building digital<br>experiences that<br><span>make an impact.</span></h1>
-                <p>
-                    I'm Ganesh, a freelance web developer focused on creating
-                    modern, responsive and user-friendly digital experiences.
-                </p>
+        <!-- Hero Stage -->
+        <section class="studio-hero" id="home">
+            <canvas class="studio-hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+            <div class="studio-hero-grid-overlay" aria-hidden="true"></div>
 
-                <div class="hero-buttons">
-                    <a href="#projects" class="btn btn-primary">Explore My Work ↗</a>
-                    <a href="#contact" class="btn btn-secondary">Contact Me</a>
-                </div>
+            <div class="container studio-hero-inner">
+                <div class="studio-hero-copy">
+                    <span class="studio-pill">
+                        <span class="studio-pill-dot" aria-hidden="true"></span>
+                        INDEPENDENT WEB DESIGN &amp; ENGINEERING · LED BY GANESH
+                    </span>
 
-                <div class="hero-meta">
-                    <span><span class="status-dot" aria-hidden="true"></span> Open to opportunities</span>
-                    <span>Based in India</span>
-                </div>
-            </div>
+                    <h1 class="studio-hero-title">
+                        Fast, trustworthy websites<br>
+                        built to win <span>clients.</span>
+                    </h1>
 
-            <div class="hero-visual">
-                <div class="visual-card">
-                    <div class="visual-top">
-                        <span>PORTFOLIO / 2026</span>
-                        <span>01 — 04</span>
+                    <p class="studio-hero-lead">
+                        An independent web design and engineering practice led by Ganesh, offering direct
+                        founder collaboration from concept to launch—building custom websites and full-stack
+                        web applications that elevate credibility, load quickly on every device, and convert visitors into inquiries.
+                    </p>
+
+                    <div class="studio-hero-actions">
+                        <a href="#projects" class="btn btn-primary">Explore Selected Work ↗</a>
+                        <a href="#contact" class="btn btn-secondary">Start a Project</a>
                     </div>
-                    <div class="code-symbol" aria-hidden="true">&lt;/&gt;</div>
-                    <p class="visual-title">Design.<br>Develop.<br><span>Deliver.</span></p>
-                    <div class="visual-bottom">
-                        <span>CREATIVE DEVELOPER</span>
-                        <span>EST. 2026</span>
-                    </div>
-                </div>
-                <div class="floating-tag">✦ Creative & Technical</div>
-            </div>
-        </section>
 
-        <section class="about section container" id="about">
-            <div class="section-label">01 / ABOUT ME</div>
-            <div class="section-content">
-                <h2>Turning ideas into<br><span>digital reality.</span></h2>
-                <p>
-                    I enjoy building websites that combine thoughtful design
-                    with practical functionality. My focus is on clean code,
-                    responsive layouts and experiences that help businesses
-                    establish a strong online presence.
-                </p>
-                <p>
-                    I'm continuously learning and improving my development
-                    skills through hands-on projects and real-world challenges.
-                </p>
-                <a href="#contact" class="text-link">Let's work together ↗</a>
-            </div>
-        </section>
-
-        <section class="skills section container" id="skills">
-            <div class="section-label">02 / MY EXPERTISE</div>
-            <div class="section-content">
-                <h2>Tools I use to<br><span>build the web.</span></h2>
-
-                <div class="skills-grid">
-                    <div class="skill-card"><span>01</span><h3>HTML5</h3><p>Semantic structure</p></div>
-                    <div class="skill-card"><span>02</span><h3>CSS3</h3><p>Modern styling</p></div>
-                    <div class="skill-card"><span>03</span><h3>JavaScript</h3><p>Interactive experiences</p></div>
-                    <div class="skill-card"><span>04</span><h3>React</h3><p>Frontend development</p></div>
-                    <div class="skill-card"><span>05</span><h3>Node.js</h3><p>Backend development</p></div>
-                    <div class="skill-card"><span>06</span><h3>Git</h3><p>Version control</p></div>
-                </div>
-            </div>
-        </section>
-
-        <section class="projects section container" id="projects">
-            <div class="section-label">03 / SELECTED WORK</div>
-            <div class="section-content">
-                <h2>Projects that bring<br><span>ideas to life.</span></h2>
-
-                <div class="projects-grid" id="projectsGrid" aria-live="polite">
-                    <div class="projects-status" role="status">
-                        <p>Loading projects...</p>
+                    <div class="studio-hero-pillars" aria-label="Studio focus highlights">
+                        <span class="studio-hero-pillar"><strong>Model</strong> Direct Founder Collaboration</span>
+                        <span class="studio-hero-pillar"><strong>Core Work</strong> Business Websites &amp; Web Apps</span>
+                        <span class="studio-hero-pillar"><strong>Region</strong> India · International Clients</span>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <section class="contact section container" id="contact">
-            <div class="section-label">04 / GET IN TOUCH</div>
-            <div class="section-content">
-                <span class="eyebrow">HAVE A PROJECT IN MIND?</span>
-                <h2>Let's create something<br><span>meaningful together.</span></h2>
-                <p>Have an idea, a project or an opportunity? I'd love to hear from you.</p>
-
-                <form class="contact-form" id="contactForm" novalidate>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="contactName">Name <span aria-hidden="true">*</span></label>
-                            <input
-                                type="text"
-                                id="contactName"
-                                name="name"
-                                placeholder="Your name"
-                                autocomplete="name"
-                                required
-                                minlength="2"
-                                maxlength="80"
-                                aria-describedby="nameError"
-                            >
-                            <span class="field-error" id="nameError"></span>
+                <div class="studio-hero-stage studio-reveal">
+                    <div class="studio-stage-card studio-hero-portrait" id="heroStageCard">
+                        <div class="studio-stage-top">
+                            <span>FOUNDER &amp; PRINCIPAL</span>
+                            <span class="studio-stage-badge">GANESH CREATIVE STUDIO</span>
                         </div>
 
-                        <div class="form-group">
-                            <label for="contactEmail">Email <span aria-hidden="true">*</span></label>
-                            <input
-                                type="email"
-                                id="contactEmail"
-                                name="email"
-                                placeholder="you@example.com"
-                                autocomplete="email"
-                                required
-                                maxlength="254"
-                                aria-describedby="emailError"
-                            >
-                            <span class="field-error" id="emailError"></span>
+                        <figure class="studio-portrait-figure">
+                            <div class="studio-portrait-media">
+                                <img
+                                    class="studio-portrait-img"
+                                    src="images/01-hero-founder.png"
+                                    alt="Ganesh, founder of Ganesh Creative Studio, editorial portrait"
+                                    width="768"
+                                    height="1024"
+                                    fetchpriority="high"
+                                    decoding="async"
+                                >
+                            </div>
+                        </figure>
+
+                        <div class="studio-stage-modules">
+                            <div class="studio-stage-module">
+                                <span>01</span>
+                                <strong>Web Design</strong>
+                            </div>
+                            <div class="studio-stage-module">
+                                <span>02</span>
+                                <strong>UI Upgrades</strong>
+                            </div>
+                            <div class="studio-stage-module">
+                                <span>03</span>
+                                <strong>Web Apps</strong>
+                            </div>
+                        </div>
+
+                        <div class="studio-stage-footer">
+                            <span>DIRECT FOUNDER PRACTICE</span>
+                            <span>REMOTE WORLDWIDE</span>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
 
-                    <div class="form-group">
-                        <label for="contactSubject">Subject</label>
-                        <input
-                            type="text"
-                            id="contactSubject"
-                            name="subject"
-                            placeholder="Project inquiry, collaboration, etc."
-                            maxlength="120"
-                            aria-describedby="subjectError"
+        <!-- Selected Work Showcase (Prominent near the top) -->
+        <section class="studio-section container" id="projects" aria-labelledby="projectsHeading">
+            <div class="studio-section-header">
+                <div class="studio-section-index">01 / SELECTED WORK</div>
+                <div>
+                    <h2 class="studio-section-title" id="projectsHeading">
+                        Featured digital work<br><span>built to perform.</span>
+                    </h2>
+                    <p class="studio-section-desc">
+                        Selected websites and full-stack applications—each built for responsive speed, clear user journeys, and practical business outcomes.
+                    </p>
+                </div>
+            </div>
+
+            <div class="projects-grid" id="projectsGrid">
+                <div class="projects-status" id="projectsStatus" role="status" aria-live="polite">
+                    <p>Loading projects...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services / Capabilities -->
+        <section class="studio-section container" id="services" aria-labelledby="servicesHeading">
+            <div class="studio-section-header">
+                <div class="studio-section-index">02 / SERVICES</div>
+                <div>
+                    <h2 class="studio-section-title" id="servicesHeading">
+                        Focused web services<br><span>built for real businesses.</span>
+                    </h2>
+                    <p class="studio-section-desc">
+                        Direct founder execution across design and code—helping startups, founders, and small businesses build credibility and ship dependable web software.
+                    </p>
+                </div>
+            </div>
+
+            <div class="studio-capabilities-grid studio-stagger">
+                <article class="studio-capability-card studio-reveal">
+                    <span class="studio-capability-num">01 / BUSINESS WEBSITES</span>
+                    <h3>Website Design &amp; Development</h3>
+                    <p>
+                        Delivers a custom, responsive marketing site organized around clear messaging and direct inquiry flows—solving low buyer trust and helping turn visitors into qualified leads.
+                    </p>
+                </article>
+
+                <article class="studio-capability-card studio-reveal">
+                    <span class="studio-capability-num">02 / CUSTOM SOFTWARE</span>
+                    <h3>Full-Stack Web Applications</h3>
+                    <p>
+                        Delivers tailored dashboards, client portals, and Node.js + MongoDB applications shaped to your operations—replacing scattered spreadsheets and inflexible off-the-shelf tools.
+                    </p>
+                </article>
+
+                <article class="studio-capability-card studio-reveal">
+                    <span class="studio-capability-num">03 / UI MODERNIZATION</span>
+                    <h3>Website Redesign &amp; UI Improvements</h3>
+                    <p>
+                        Fixes confusing navigation, dated visuals, and sluggish mobile layouts on existing sites—so prospective customers quickly grasp your offer and reach out with confidence.
+                    </p>
+                </article>
+
+                <article class="studio-capability-card studio-reveal">
+                    <span class="studio-capability-num">04 / CUSTOM SOLUTIONS</span>
+                    <h3>Custom Business Solutions</h3>
+                    <p>
+                        Combines validated forms, accessible interfaces, and hardened server-side architecture—protecting customer submissions while keeping content and workflows straightforward to manage.
+                    </p>
+                </article>
+            </div>
+
+            <div class="studio-stack-strip studio-reveal" aria-label="Core technologies">
+                <span class="studio-stack-label">CORE STUDIO TOOLKIT</span>
+                <div class="studio-stack-pills">
+                    <span>HTML5</span>
+                    <span>CSS3</span>
+                    <span>JavaScript</span>
+                    <span>React</span>
+                    <span>Node.js</span>
+                    <span>Express</span>
+                    <span>MongoDB</span>
+                    <span>Git</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Process -->
+        <section class="studio-section container" id="process" aria-labelledby="processHeading">
+            <div class="studio-section-header">
+                <div class="studio-section-index">03 / PROCESS</div>
+                <div>
+                    <h2 class="studio-section-title" id="processHeading">
+                        Structured execution<br><span>from brief to launch.</span>
+                    </h2>
+                    <p class="studio-section-desc">
+                        A clear, iterative workflow designed to keep design decisions sharp and engineering predictable.
+                    </p>
+                </div>
+            </div>
+
+            <div class="studio-process-layout">
+                <div class="studio-process-card studio-reveal">
+                    <div class="studio-process-tabs" role="tablist" aria-label="Studio workflow phases">
+                        <button
+                            type="button"
+                            role="tab"
+                            id="processTab1"
+                            class="studio-process-tab is-active"
+                            aria-selected="true"
+                            aria-controls="processPanel1"
                         >
-                        <span class="field-error" id="subjectError"></span>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="contactMessage">Message <span aria-hidden="true">*</span></label>
-                        <textarea
-                            id="contactMessage"
-                            name="message"
-                            rows="5"
-                            placeholder="Tell me a little about your project..."
-                            required
-                            minlength="10"
-                            maxlength="2000"
-                            aria-describedby="messageError"
-                        ></textarea>
-                        <span class="field-error" id="messageError"></span>
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary" id="contactSubmitBtn">
-                            Send Message ↗
+                            <span>STEP 01</span>
+                            <strong>Discover</strong>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="processTab2"
+                            class="studio-process-tab"
+                            aria-selected="false"
+                            aria-controls="processPanel2"
+                            tabindex="-1"
+                        >
+                            <span>STEP 02</span>
+                            <strong>Architect</strong>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="processTab3"
+                            class="studio-process-tab"
+                            aria-selected="false"
+                            aria-controls="processPanel3"
+                            tabindex="-1"
+                        >
+                            <span>STEP 03</span>
+                            <strong>Engineer</strong>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="processTab4"
+                            class="studio-process-tab"
+                            aria-selected="false"
+                            aria-controls="processPanel4"
+                            tabindex="-1"
+                        >
+                            <span>STEP 04</span>
+                            <strong>Launch</strong>
                         </button>
                     </div>
 
-                    <div class="form-status" id="formStatus" role="status" aria-live="polite" hidden></div>
-                </form>
+                    <div class="studio-process-panel" id="processPanel1" role="tabpanel" aria-labelledby="processTab1">
+                        <h3>01. Discovery &amp; Positioning</h3>
+                        <p>
+                            Align on project goals, audience needs, core content hierarchy, and technical constraints before writing production code.
+                        </p>
+                    </div>
+
+                    <div class="studio-process-panel" id="processPanel2" role="tabpanel" aria-labelledby="processTab2" hidden>
+                        <h3>02. Interface &amp; System Architecture</h3>
+                        <p>
+                            Define visual direction, responsive layout grids, component tokens, and clean API or data structures suited for long-term growth.
+                        </p>
+                    </div>
+
+                    <div class="studio-process-panel" id="processPanel3" role="tabpanel" aria-labelledby="processTab3" hidden>
+                        <h3>03. Frontend &amp; Full-Stack Build</h3>
+                        <p>
+                            Build semantic interfaces, progressive motion, validation layers, and database integrations with an emphasis on clarity and maintainability.
+                        </p>
+                    </div>
+
+                    <div class="studio-process-panel" id="processPanel4" role="tabpanel" aria-labelledby="processTab4" hidden>
+                        <h3>04. Hardening &amp; Deployment Readiness</h3>
+                        <p>
+                            Verify responsive layouts, keyboard accessibility, security headers, and error handling so the live product holds up under production conditions.
+                        </p>
+                    </div>
+                </div>
+
+                <aside class="studio-arch-preview studio-reveal" id="processArchPreview" data-stage="discover" aria-label="Interactive UI system and architecture preview">
+                    <div class="studio-arch-head">
+                        <span class="studio-arch-eyebrow">UI SYSTEM &amp; ARCHITECTURE</span>
+                        <span class="studio-arch-stage-badge" id="archStageBadge">STAGE 01 · DISCOVER</span>
+                    </div>
+
+                    <div class="studio-arch-stage-strip" aria-label="Architecture workflow stages">
+                        <span class="studio-arch-step is-active" data-arch-step="0">01 Discover</span>
+                        <span class="studio-arch-step" data-arch-step="1">02 Architect</span>
+                        <span class="studio-arch-step" data-arch-step="2">03 Engineer</span>
+                        <span class="studio-arch-step" data-arch-step="3">04 Launch</span>
+                    </div>
+
+                    <div class="studio-arch-summary" id="archStageSummary" aria-live="polite">
+                        <strong id="archStageTitle">Requirements &amp; User Flow Mapping</strong>
+                        <p id="archStageDetail">Auditing buyer goals, conversion entry points, and data requirements before interface design starts.</p>
+                    </div>
+
+                    <div class="studio-arch-grid">
+                        <div class="studio-arch-box">
+                            <span class="studio-arch-label">DESIGN TOKENS</span>
+                            <div class="studio-arch-swatches" aria-label="Midnight Navy and Electric Blue color palette">
+                                <span class="studio-arch-swatch">
+                                    <span class="studio-swatch-chip studio-swatch--navy" aria-hidden="true"></span>
+                                    <span>#090D18</span>
+                                </span>
+                                <span class="studio-arch-swatch">
+                                    <span class="studio-swatch-chip studio-swatch--graphite" aria-hidden="true"></span>
+                                    <span>#111827</span>
+                                </span>
+                                <span class="studio-arch-swatch">
+                                    <span class="studio-swatch-chip studio-swatch--blue" aria-hidden="true"></span>
+                                    <span>#6D9EFF</span>
+                                </span>
+                                <span class="studio-arch-swatch">
+                                    <span class="studio-swatch-chip studio-swatch--text" aria-hidden="true"></span>
+                                    <span>#F5F7FF</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="studio-arch-box">
+                            <span class="studio-arch-label">TYPOGRAPHY SYSTEM</span>
+                            <div class="studio-arch-type-sample">
+                                <strong class="studio-type-display">Space Grotesk</strong>
+                                <span class="studio-type-body">DM Sans · Clear UI hierarchy</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="studio-arch-box">
+                        <div class="studio-arch-box-head">
+                            <span class="studio-arch-label">COMPONENT &amp; STACK FLOW</span>
+                            <span class="studio-arch-api-status" id="archApiStatus">API · Checking /api/projects</span>
+                        </div>
+
+                        <div class="studio-arch-diagram" aria-label="Frontend and backend data flow diagram">
+                            <span class="studio-arch-node">
+                                <strong>Frontend UI</strong>
+                                <span>Semantic HTML · ARIA</span>
+                            </span>
+                            <svg class="studio-arch-arrow" width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
+                                <path d="M1 6H18M18 6L13 1M18 6L13 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span class="studio-arch-node is-accent">
+                                <strong>Express API</strong>
+                                <span>Validation · CSRF</span>
+                            </span>
+                            <svg class="studio-arch-arrow" width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
+                                <path d="M1 6H18M18 6L13 1M18 6L13 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span class="studio-arch-node">
+                                <strong>MongoDB</strong>
+                                <span>Schema Store</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="studio-arch-metrics" aria-label="Illustrative engineering targets">
+                        <div class="studio-arch-metric">
+                            <span>TARGET PAINT</span>
+                            <strong>&lt; 1.0s Goal</strong>
+                        </div>
+                        <div class="studio-arch-metric">
+                            <span>ACCESSIBILITY</span>
+                            <strong>WCAG 2.1 AA</strong>
+                        </div>
+                        <div class="studio-arch-metric">
+                            <span>BENCHMARK TYPE</span>
+                            <strong>Design Targets</strong>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- About Studio -->
+        <section class="studio-section container" id="about" aria-labelledby="aboutHeading">
+            <div class="studio-section-header">
+                <div class="studio-section-index">04 / ABOUT STUDIO</div>
+                <div>
+                    <h2 class="studio-section-title" id="aboutHeading">
+                        Built with craft,<br><span>precision and intent.</span>
+                    </h2>
+                </div>
+            </div>
+
+            <div class="studio-about-layout">
+                <figure class="studio-founder-frame studio-reveal">
+                    <div class="studio-founder-media">
+                        <img
+                            class="studio-portrait-img studio-founder-img"
+                            src="images/02-about-studio.jpg"
+                            alt="Ganesh in the studio beneath a glowing electric blue Dream Build Create neon sign"
+                            width="804"
+                            height="464"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                    </div>
+                    <figcaption class="studio-founder-caption">
+                        <span>GANESH</span>
+                        <span>Founder · Ganesh Creative Studio</span>
+                    </figcaption>
+                </figure>
+
+                <div class="studio-about-content">
+                    <div class="studio-ethos-copy studio-reveal">
+                        <p>
+                            <strong>Ganesh Creative Studio</strong> is an independent web design and engineering practice led by Ganesh, offering direct founder collaboration from concept to launch.
+                        </p>
+                        <p>
+                            Working directly with the founder responsible for both interface design and full-stack architecture keeps decisions clear, eliminates handoff friction, and results in dependable websites built for everyday business growth.
+                        </p>
+                        <div>
+                            <a href="#contact" class="btn btn-secondary">Discuss Your Project ↗</a>
+                        </div>
+                    </div>
+
+                    <div class="studio-capabilities-grid studio-reveal">
+                        <article class="studio-capability-card">
+                            <span class="studio-capability-num">PRINCIPLE 01</span>
+                            <h3>Direct Founder Accountability</h3>
+                            <p>You collaborate directly with Ganesh from initial scope through launch—keeping timelines, priorities, and technical quality aligned.</p>
+                        </article>
+
+                        <article class="studio-capability-card">
+                            <span class="studio-capability-num">PRINCIPLE 02</span>
+                            <h3>Clean, Maintainable Engineering</h3>
+                            <p>Semantic frontend structure, strict backend validation, and accessible components built for straightforward updates over time.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Inquiry -->
+        <section class="studio-section container" id="contact" aria-labelledby="contactHeading">
+            <div class="studio-section-header">
+                <div class="studio-section-index">05 / CONTACT</div>
+                <div>
+                    <h2 class="studio-section-title" id="contactHeading">
+                        Start a conversation<br><span>about your next build.</span>
+                    </h2>
+                    <p class="studio-section-desc">
+                        Share a project concept, redesign brief, or full-stack collaboration inquiry using the form below.
+                    </p>
+                </div>
+            </div>
+
+            <div class="studio-contact-layout">
+                <aside class="studio-contact-brief studio-reveal" aria-label="Client proof and direct contact channels">
+                    <figure class="studio-testimonial-card">
+                        <div class="studio-testimonial-head">
+                            <span class="studio-capability-num">CLIENT PROOF · EDITABLE SLOT</span>
+                        </div>
+                        <blockquote class="studio-testimonial-quote">
+                            “Client testimonial will appear here.”
+                        </blockquote>
+                        <figcaption class="studio-testimonial-meta">
+                            <strong>Client Name</strong>
+                            <span>Business or Role · Project Association (Optional)</span>
+                        </figcaption>
+                    </figure>
+
+                    <div class="studio-direct-channels">
+                        <!-- Replace data-contact-email with your verified business email before launch -->
+                        <div class="studio-direct-email-card" id="directEmailCard" data-contact-email="">
+                            <div class="studio-direct-email-row">
+                                <div>
+                                    <span class="studio-contact-label">DIRECT BUSINESS EMAIL</span>
+                                    <p class="studio-direct-email-value" id="directEmailValue">
+                                        Configure verified business email · Use inquiry form meanwhile
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary studio-btn-sm"
+                                    id="copyEmailBtn"
+                                    disabled
+                                    aria-describedby="copyEmailFeedback"
+                                >
+                                    Copy Email
+                                </button>
+                            </div>
+                            <span class="studio-copy-feedback" id="copyEmailFeedback" role="status" aria-live="polite"></span>
+                        </div>
+
+                        <div class="studio-direct-meta-grid">
+                            <div class="studio-direct-meta-card">
+                                <span class="studio-contact-label">RESPONSE WINDOW</span>
+                                <p>Direct founder review · Set response timeframe before launch</p>
+                            </div>
+                            <div class="studio-direct-meta-card">
+                                <span class="studio-contact-label">TIMEZONE &amp; AVAILABILITY</span>
+                                <p>IST (UTC+05:30) · Open for new project inquiries</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="studio-contact-list">
+                        <li>
+                            <span>ENGAGEMENT SCOPE</span>
+                            <p>Custom websites, frontend redesigns, UI upgrades, and Node.js / MongoDB web apps.</p>
+                        </li>
+                        <li>
+                            <span>FOUNDER COLLABORATION</span>
+                            <p>Direct collaboration with Ganesh from initial scope and architecture through launch.</p>
+                        </li>
+                    </ul>
+                </aside>
+
+                <div class="studio-form-card studio-reveal">
+                    <form class="contact-form" id="contactForm" novalidate>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contactName">Name <span aria-hidden="true">*</span></label>
+                                <input
+                                    type="text"
+                                    id="contactName"
+                                    name="name"
+                                    placeholder="Your name"
+                                    autocomplete="name"
+                                    required
+                                    minlength="2"
+                                    maxlength="80"
+                                    aria-describedby="nameError"
+                                >
+                                <span class="field-error" id="nameError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contactEmail">Email <span aria-hidden="true">*</span></label>
+                                <input
+                                    type="email"
+                                    id="contactEmail"
+                                    name="email"
+                                    placeholder="you@example.com"
+                                    autocomplete="email"
+                                    required
+                                    maxlength="254"
+                                    aria-describedby="emailError"
+                                >
+                                <span class="field-error" id="emailError"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactSubject">Subject</label>
+                            <input
+                                type="text"
+                                id="contactSubject"
+                                name="subject"
+                                placeholder="Website redesign, web app build, collaboration..."
+                                maxlength="120"
+                                aria-describedby="subjectError"
+                            >
+                            <span class="field-error" id="subjectError"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contactScope">Project Scope <span class="studio-label-optional">(Optional)</span></label>
+                                <select id="contactScope" name="scope" aria-describedby="scopeError">
+                                    <option value="">Select project scope</option>
+                                    <option value="Custom Website">Custom Website</option>
+                                    <option value="Full-Stack Web App">Full-Stack Web App</option>
+                                    <option value="Website Redesign / UI Upgrade">Website Redesign / UI Upgrade</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <span class="field-error" id="scopeError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contactBudget">Estimated Budget <span class="studio-label-optional">(Optional)</span></label>
+                                <select id="contactBudget" name="budget" aria-describedby="budgetError">
+                                    <option value="">Select estimated budget</option>
+                                    <option value="< $500 / ₹25k">&lt; $500 / ₹25k</option>
+                                    <option value="$500 – $1,500 / ₹25k – ₹75k">$500 – $1,500 / ₹25k – ₹75k</option>
+                                    <option value="$1,500 – $3,000 / ₹75k – ₹1.5L">$1,500 – $3,000 / ₹75k – ₹1.5L</option>
+                                    <option value="$3,000+ / ₹1.5L+">$3,000+ / ₹1.5L+</option>
+                                </select>
+                                <span class="field-error" id="budgetError"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactMessage">Project Brief <span aria-hidden="true">*</span></label>
+                            <textarea
+                                id="contactMessage"
+                                name="message"
+                                rows="5"
+                                placeholder="Share what you want to build, your target launch window, and any key features..."
+                                required
+                                minlength="10"
+                                maxlength="2000"
+                                aria-describedby="messageError messageCharCount"
+                            ></textarea>
+                            <div class="studio-field-meta">
+                                <span class="field-error" id="messageError"></span>
+                                <span class="studio-char-count" id="messageCharCount">0 / 2000</span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="contactSubmitBtn">
+                                Send Inquiry ↗
+                            </button>
+                        </div>
+
+                        <div class="form-status" id="formStatus" role="status" aria-live="polite" hidden></div>
+                    </form>
+                </div>
             </div>
         </section>
     </main>
 
+    <!-- Project Quick-View Modal (Interactive wiring added in Phase 3) -->
+    <div
+        class="studio-modal-backdrop"
+        id="projectModalBackdrop"
+        hidden
+    >
+        <div
+            class="studio-modal"
+            id="projectModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="projectModalTitle"
+            aria-describedby="projectModalDesc"
+            tabindex="-1"
+        >
+            <div class="studio-modal-header">
+                <span class="eyebrow" id="projectModalEyebrow">PROJECT CASE VIEW</span>
+                <button
+                    type="button"
+                    class="btn btn-secondary studio-btn-sm"
+                    id="projectModalCloseBtn"
+                    aria-label="Close project details"
+                >
+                    Close ✕
+                </button>
+            </div>
+            <div class="studio-modal-body" id="projectModalBody">
+                <h2 class="studio-modal-title" id="projectModalTitle">Project Details</h2>
+                <p class="studio-modal-desc" id="projectModalDesc"></p>
+            </div>
+        </div>
+    </div>
+
     <footer class="footer">
-        <div class="container footer-inner">
-            <a href="#home" class="logo">G<span>.</span></a>
-            <p>Designed & developed with intention.</p>
-            <span>© <span id="year"></span> Ganesh. All rights reserved.</span>
+        <div class="container">
+            <div class="studio-footer-grid">
+                <div class="studio-footer-brand">
+                    <a href="#home" class="studio-brand" aria-label="Back to top">
+                        <span class="logo">G<span>.</span></span>
+                        <span class="studio-brand-meta">
+                            <span class="studio-brand-name">GANESH CREATIVE STUDIO</span>
+                            <span class="studio-brand-tag">Web Design &amp; Engineering</span>
+                        </span>
+                    </a>
+                    <p>
+                        An independent web design and engineering practice led by Ganesh—building fast websites and custom web applications.
+                    </p>
+                </div>
+
+                <div class="studio-footer-col">
+                    <h3>Navigation</h3>
+                    <ul>
+                        <li><a href="#projects">Selected Work</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#process">Process</a></li>
+                        <li><a href="#about">Studio</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="studio-footer-col">
+                    <h3>Capabilities</h3>
+                    <ul>
+                        <li>Web Design &amp; UI Systems</li>
+                        <li>Creative Frontend &amp; Motion</li>
+                        <li>Node.js &amp; MongoDB Apps</li>
+                        <li>Accessibility &amp; Security</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="studio-footer-bottom">
+                <span>© <span id="year"></span> Ganesh Creative Studio. All rights reserved.</span>
+                <span>Designed &amp; engineered with intention.</span>
+            </div>
         </div>
     </footer>
 
     <script src="script.js"></script>
+    <script src="studio-motion.js"></script>
 </body>
 </html>
