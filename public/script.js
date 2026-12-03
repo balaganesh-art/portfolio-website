@@ -1091,14 +1091,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ----------------------------------------------------------------------
-    // Phase 4 Motion & Canvas Hook
+    // Global Motion & Canvas Hook
     // ----------------------------------------------------------------------
-    const heroCanvas = document.getElementById("heroCanvas");
-    if (heroCanvas) {
+    const globalBgCanvas = document.getElementById("globalBgCanvas");
+    if (globalBgCanvas) {
         document.dispatchEvent(
             new CustomEvent("studio:motion-ready", {
                 detail: {
-                    heroCanvas,
+                    globalBgCanvas,
                     prefersReducedMotion
                 }
             })
